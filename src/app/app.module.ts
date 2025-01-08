@@ -17,6 +17,7 @@ import { LoginComponent } from './component/login/login.component';
 // import { AccordionModule } from 'primeng/accordion';
 // import { PanelModule } from 'primeng/panel';
 import { ButtonModule } from 'primeng/button';
+import { ProductComponent } from './component/product/product.component';
 // import { RadioButtonModule } from 'primeng/radioButton';
 
 
@@ -32,7 +33,8 @@ import { ButtonModule } from 'primeng/button';
     AppComponent,
     HelloworldComponent,
     HomeComponent,
-    LoginComponent
+    LoginComponent,
+    ProductComponent
   ],
 
   providers: [

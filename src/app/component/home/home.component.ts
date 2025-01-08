@@ -1,4 +1,8 @@
 import { Component, OnInit } from '@angular/core';
+import { first } from 'rxjs/operators';
+
+import { User } from 'src/app/common/models/user';
+import { UserService } from 'src/app/common/services/user.service';
 
 @Component({
   selector: 'app-home',
@@ -6,10 +10,16 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./home.component.css']
 })
 export class HomeComponent implements OnInit {
+  loading = false;
+  users?: User[];
 
-  constructor() { }
+  constructor(private userService: UserService) { }
 
-  ngOnInit(): void {
+  ngOnInit() {
+      this.loading = true;
+      this.userService.getUserInfo().pipe(first()).subscribe(users => {
+          this.loading = false;
+          this.users = users;
+      });
   }
-
 }
