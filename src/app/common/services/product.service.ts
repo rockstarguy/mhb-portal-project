@@ -8,9 +8,7 @@ import { Product } from '../models/product';
   providedIn: 'root'
 })
 export class ProductService {
-  getAllProduct() {
-    throw new Error('Method not implemented.');
-  }
+
   constructor(private http: HttpClient) { }
 
   getProductList() {

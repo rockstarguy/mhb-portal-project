@@ -1,1 +1,46 @@
-<p>product works!</p>
+<h2>Products List</h2>
+
+<p-table
+    #dt
+    [value]="products"
+    [rows]="10"
+    [paginator]="true"
+    [columns]="cols"
+    [(selection)]="selectedProducts"
+    [rowHover]="true"
+    dataKey="id"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    [showCurrentPageReport]="true"
+>
+    <ng-template pTemplate="header" let-columns>
+    <tr>
+        <th style="width: 3rem">
+        <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+        </th>
+        <th *ngFor="let col of cols" [pSortableColumn]="col.field">
+        {{ col.header }}
+        <!-- <p-sortIcon [field]="col.field"></p-sortIcon> -->
+        </th>
+    </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-product>
+    <tr>
+        <td>
+        <p-tableCheckbox [value]="product"></p-tableCheckbox>
+        </td>
+        <td>{{ product.id }}</td>
+        <td>{{ product.name }}</td>
+        <!-- <td>{{ product.description }}</td> -->
+        <td>{{ product.stock_quantity }}</td>
+        <td>{{ product.item_status }}</td>
+        <td>{{ product.category }}</td>
+    </tr>
+    </ng-template>
+
+    <ng-template pTemplate="summary">
+    <div class="flex items-center justify-between">
+        In total there are {{ products?.length || 0 }} products.
+    </div>
+    </ng-template>
+</p-table>

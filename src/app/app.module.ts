@@ -18,8 +18,13 @@ import { LoginComponent } from './component/login/login.component';
 // import { PanelModule } from 'primeng/panel';
 import { ButtonModule } from 'primeng/button';
 import { ProductComponent } from './component/product/product.component';
+import { TableModule } from 'primeng/table';
 // import { RadioButtonModule } from 'primeng/radioButton';
-
+import { ToolbarModule } from 'primeng/toolbar';
+import { FileUploadModule } from 'primeng/fileupload';
+import { InputTextModule } from 'primeng/inputtext';
+import { DialogModule } from 'primeng/dialog';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @NgModule({
   imports: [
@@ -27,7 +32,15 @@ import { ProductComponent } from './component/product/product.component';
     ReactiveFormsModule,
     HttpClientModule,
     AppRoutingModule,
-    ButtonModule
+
+    // PrimeNG modules
+    ToolbarModule,
+    ButtonModule,
+    TableModule,
+    FileUploadModule,
+    InputTextModule,
+    DialogModule,
+    ConfirmDialogModule
   ],
   declarations: [
     AppComponent,
