@@ -42,9 +42,6 @@ export class ProductComponent implements OnInit {
 
     this.productService.getProductList().pipe(first()).subscribe({
       next: (response: PaginatedResponse<Product>) => {
-
-        console.log("Response:", response);
-        
         if (response && response.results) {
           this.products = response.results;
         } else {
