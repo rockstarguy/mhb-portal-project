@@ -1,8 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { first } from 'rxjs/operators';
+import { Product } from '../../common/models/product';
+import { ProductService } from '../../common/services/product.service';
 
-import { ProductService } from 'src/app/common/services/product.service';
-
+interface PaginatedResponse<T> {
+  count: number; // Total number of items
+  next: string | null; // URL for the next page
+  previous: string | null; // URL for the previous page
+  results: T[]; // Array of items (products in this case)
+}
 
 @Component({
   selector: 'app-product',
@@ -10,9 +16,9 @@ import { ProductService } from 'src/app/common/services/product.service';
   styleUrls: ['./product.component.css']
 })
 export class ProductComponent implements OnInit {
-  products: any[] = []; // Stores the product list
+  products: Product[] = []; // Stores the product list
   cols: any[]; // Defines the columns for PrimeNG table
-  selectedProducts: any[] = []; // Tracks selected products
+  selectedProducts: Product[] = []; // Tracks selected products
   productDialog: boolean = false; // For showing dialog
   submitted: boolean = false;
 
@@ -25,30 +31,32 @@ export class ProductComponent implements OnInit {
     this.cols = [
       { field: 'id', header: 'ID' },
       { field: 'name', header: 'Name' },
-      // { field: 'description', header: 'Description' },
       { field: 'stock_quantity', header: 'Quantity' },
       { field: 'item_status', header: 'Status' },
       { field: 'category', header: 'Category' }
     ];
-
-    
   }
 
   loadAllProductList() {
-    console.log("loadAllProductList");
-    this.productService.getProductList().pipe(first()).subscribe((response: any) => {
-      // Extract the array of products from the 'results' key
-      // this.products = response.results;
-  
-      // Debugging: Check the structure of `products`
-      console.log(this.products);
+    console.log("Loading all products...");
 
-      if (response && response.results) {
-        this.products = response.results;
-      } else {
-        this.products = [];
+    this.productService.getProductList().pipe(first()).subscribe({
+      next: (response: PaginatedResponse<Product>) => {
+
+        console.log("Response:", response);
+        
+        if (response && response.results) {
+          this.products = response.results;
+        } else {
+          this.products = [];
+        }
+
+        // Debugging: Check the structure of products
+        console.log("Products loaded:", this.products);
+      },
+      error: (error) => {
+        console.error("Error loading product list:", error);
       }
-
     });
   }
 

@@ -26,6 +26,10 @@ import { InputTextModule } from 'primeng/inputtext';
 import { DialogModule } from 'primeng/dialog';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
+import {MenubarModule} from 'primeng/menubar';
+import {MenuItem} from 'primeng/api';
+import {MegaMenuModule} from 'primeng/megamenu';
+
 @NgModule({
   imports: [
     BrowserModule,
@@ -40,7 +44,9 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
     FileUploadModule,
     InputTextModule,
     DialogModule,
-    ConfirmDialogModule
+    ConfirmDialogModule,
+    MenubarModule,
+    MegaMenuModule
   ],
   declarations: [
     AppComponent,

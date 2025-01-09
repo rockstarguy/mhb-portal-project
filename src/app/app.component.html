@@ -1,11 +1,38 @@
-<!-- nav -->
-<nav class="navbar navbar-expand navbar-dark bg-dark px-3" *ngIf="user">
+
+<!-- <nav class="navbar navbar-expand navbar-dark bg-dark px-3" *ngIf="user">
     <div class="navbar-nav">
         <a class="nav-item nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
         <a class="nav-item nav-link" routerLink="/product" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Product</a>
         <button class="btn btn-link nav-item nav-link" (click)="logout()">Logout</button>
     </div>
-</nav>
+</nav> -->
+
+<!-- <p-menubar [model]="items">
+    <input type="text" pInputText placeholder="Search">
+    <button pButton label="Logout" icon="pi pi-power-off"></button>
+</p-menubar> -->
+
+<p-menubar [model]="items" *ngIf="user">
+    <ng-template pTemplate="start">
+        <img src="https://www.primefaces.org/primeng-v10-lts/assets/showcase/images/primeng.svg" height="40" class="p-mr-2">
+    </ng-template>
+    <ng-template #item let-item let-root="root">
+        <a pRipple class="flex items-center p-menubar-item-link" [routerLink]="item.routerLink" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}">
+            <span>{{ item.label }}</span>
+            <p-badge *ngIf="item.badge" [ngClass]="{ 'ml-auto': !root, 'ml-2': root }" [value]="item.badge"></p-badge>
+            <span *ngIf="item.shortcut" class="ml-auto border border-surface rounded bg-emphasis text-muted-color text-xs p-1">{{ item.shortcut }}</span>
+            <i *ngIf="item.items" [ngClass]="['ml-auto pi', root ? 'pi-angle-down' : 'pi-angle-right']"></i>
+        </a>
+    </ng-template>
+    <ng-template pTemplate="end">
+        <div class="flex items-center gap-2"> 
+            <button pButton type="button" icon="pi pi-power-off" (click)="logout()"></button>
+        </div>
+    </ng-template>
+</p-menubar>
+
+
+
 
 <!-- main app container -->
 <div class="container">

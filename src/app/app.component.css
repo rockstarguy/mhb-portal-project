@@ -1,0 +1,5 @@
+/* Active link styling */
+.active-link, .p-menuitem-link-active {
+    color: #ff5733 !important; /* Set the color you want for the selected menu item */
+    font-weight: bold !important;
+}
