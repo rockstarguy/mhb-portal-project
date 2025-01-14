@@ -14,7 +14,12 @@
 
 <p-menubar [model]="items" *ngIf="user">
     <ng-template pTemplate="start">
-        <img src="https://www.primefaces.org/primeng-v10-lts/assets/showcase/images/primeng.svg" height="40" class="p-mr-2">
+        <a routerlink="" class="layout-topbar-logo" href="/">
+        <img src="https://www.primefaces.org/primeng-v10-lts/assets/showcase/images/primeng.svg" height="40" class="p-mr-5">
+        </a>
+        <!-- <a routerlink="" class="layout-topbar-logo" href="/"><img alt="logo" src="https://sakai.primeng.org/assets/layout/images/logo-dark.svg"><span>SAKAI</span></a> -->
+
+        
     </ng-template>
     <ng-template #item let-item let-root="root">
         <a pRipple class="flex items-center p-menubar-item-link" [routerLink]="item.routerLink" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}">
@@ -27,6 +32,7 @@
     <ng-template pTemplate="end">
         <div class="flex items-center gap-2"> 
             <button pButton type="button" icon="pi pi-power-off" (click)="logout()"></button>
+            <i class="fa-solid fa-user"></i>
         </div>
     </ng-template>
 </p-menubar>

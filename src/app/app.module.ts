@@ -1,6 +1,9 @@
 import { BrowserModule } from '@angular/platform-browser';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ReactiveFormsModule } from '@angular/forms';
 import { NgModule } from '@angular/core';
+import { FormsModule } from '@angular/forms'; 
 
 import { AppRoutingModule } from './app-routing.module';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -25,16 +28,25 @@ import { FileUploadModule } from 'primeng/fileupload';
 import { InputTextModule } from 'primeng/inputtext';
 import { DialogModule } from 'primeng/dialog';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import {FieldsetModule} from 'primeng/fieldset';
 
 import {MenubarModule} from 'primeng/menubar';
 import {MenuItem} from 'primeng/api';
 import {MegaMenuModule} from 'primeng/megamenu';
+import {PanelModule} from 'primeng/panel';
+
+import {CardModule} from 'primeng/card';
+
+
 
 @NgModule({
   imports: [
     BrowserModule,
+    BrowserAnimationsModule,
+    NoopAnimationsModule,
     ReactiveFormsModule,
     HttpClientModule,
+    FormsModule,
     AppRoutingModule,
 
     // PrimeNG modules
@@ -46,7 +58,10 @@ import {MegaMenuModule} from 'primeng/megamenu';
     DialogModule,
     ConfirmDialogModule,
     MenubarModule,
-    MegaMenuModule
+    MegaMenuModule,
+    FieldsetModule,
+    PanelModule,
+    CardModule
   ],
   declarations: [
     AppComponent,

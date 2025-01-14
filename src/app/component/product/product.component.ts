@@ -17,10 +17,13 @@ interface PaginatedResponse<T> {
 })
 export class ProductComponent implements OnInit {
   products: Product[] = []; // Stores the product list
+  totalRecords: number = 0;
   cols: any[]; // Defines the columns for PrimeNG table
   selectedProducts: Product[] = []; // Tracks selected products
   productDialog: boolean = false; // For showing dialog
   submitted: boolean = false;
+  productToEdit: any = {};
+
 
   constructor(private productService: ProductService) {}
 
@@ -29,11 +32,18 @@ export class ProductComponent implements OnInit {
 
     // Define columns for PrimeNG table
     this.cols = [
-      { field: 'id', header: 'ID' },
+      // { field: 'id', header: 'ID' },
       { field: 'name', header: 'Name' },
+      // { field: 'category', header: 'Category' },
+      // { field: 'supplier', header: 'supplier' },
       { field: 'stock_quantity', header: 'Quantity' },
+      { field: 'opex_price', header: 'Opex Price' },
+      // { field: 'retailer_price', header: 'Retailer Price' },
+      // { field: 'seller_price', header: 'Seller Price' },
+      { field: 'regular_price', header: 'Regular Price' },
+      { field: 'item_type', header: 'Item Type' },
+      { field: 'item_tax_type', header: 'Tax Type' },
       { field: 'item_status', header: 'Status' },
-      { field: 'category', header: 'Category' }
     ];
   }
 
@@ -57,6 +67,37 @@ export class ProductComponent implements OnInit {
     });
   }
 
+  // Open dialog for editing a product
+  editProduct(product: Product) {
+    console.log("Editing product:", product);
+    this.productToEdit = { ...product }; // Clone the product to avoid direct mutation
+
+    this.productDialog = true;
+  }
+
+  // Save updated product details
+  saveProduct() {
+    if (this.productToEdit) {
+      this.productService.updateProduct(this.productToEdit.id, this.productToEdit).pipe(first()).subscribe({
+        next: (updatedProduct) => {
+          // Update the product in the list
+          const index = this.products.findIndex(p => p.id === updatedProduct.id);
+          if (index !== -1) {
+            this.products[index] = updatedProduct;
+          }
+          this.productDialog = false;
+        },
+        error: (error) => {
+          console.error("Error updating product:", error);
+        }
+      });
+    }
+  }
+
+  hideDialog() {
+    this.productDialog = false;
+  }
+
   // Other methods for dialog actions
   openNew() {
     this.productDialog = true;
@@ -66,12 +107,4 @@ export class ProductComponent implements OnInit {
     // Implement delete logic
   }
 
-  saveProduct() {
-    // Implement save logic
-    this.hideDialog();
-  }
-
-  hideDialog() {
-    this.productDialog = false;
-  }
 }

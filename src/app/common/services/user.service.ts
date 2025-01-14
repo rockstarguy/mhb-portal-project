@@ -13,4 +13,5 @@ export class UserService {
   getUserInfo() {
       return this.http.get<User[]>(`${environment.apiUrl}/api/user-info/`);
   }
+  
 }

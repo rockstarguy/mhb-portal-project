@@ -1,45 +1,164 @@
-<h2>Products List</h2>
-<p-table
-    #dt
-    [value]="products"
-    [rows]="15"
-    [paginator]="true"
-    [columns]="cols"
-    [(selection)]="selectedProducts"
-    [rowHover]="true"
-    dataKey="id"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    [showCurrentPageReport]="true"
+<div class="p-d-flex">
+    <div class="p-mr-2">Item 1</div>
+    <div class="p-mr-2">Item 2</div>
+    <div>Item 3</div>
+</div>
+
+<div class="card" style="margin-top: 35px;">
+    <p-toolbar styleClass="p-mb-4">
+        <ng-template pTemplate="left">
+            <button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success p-mr-2" (click)="openNew()"></button>
+            <!-- <button pButton pRipple [label]="Delete" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedProducts()" [disabled]="!selectedProducts || !selectedProducts.length"></button> -->
+        </ng-template>
+
+        <ng-template pTemplate="right">
+            <!-- <p-fileUpload mode="basic" accept="image/*" [maxFileSize]="1000000" label="Import" chooseLabel="Import" class="p-mr-2 p-d-inline-block"></p-fileUpload>
+            <button pButton pRipple label="Export" icon="pi pi-upload" class="p-button-help"></button> -->
+            <span class="p-input-icon-left">
+                <i class="pi pi-search"></i>
+                <input pInputText type="text" (input)="dt.filterGlobal($event.target.value, 'contains')" placeholder="Global Search" />
+            </span>
+        </ng-template>
+    </p-toolbar>
+
+    <p-table
+        #dt
+        [value]="products"
+        [rows]="10"
+        [paginator]="true"
+        [columns]="cols"
+        [(selection)]="selectedProducts"
+        [rowHover]="true"
+        dataKey="id"
+        [totalRecords]="totalRecords"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+        [showCurrentPageReport]="true"
+    >
+
+        <ng-template pTemplate="header" let-columns>
+        <tr>
+            <!-- <th style="width: 3rem">
+            <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+            </th> -->
+            <th *ngFor="let col of cols" [pSortableColumn]="col.field">
+            {{ col.header }}
+            <!-- <p-sortIcon [field]="col.field"></p-sortIcon> -->
+            </th>
+            <th>&nbsp;</th>
+        </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-product>
+        <tr>
+            <!-- <td>
+            <p-tableCheckbox [value]="product"></p-tableCheckbox>
+            </td> -->
+            <!-- <td>{{ product.id }}</td> -->
+            <td>{{ product.name }}</td>
+            <!-- <td>{{ product.category.name }}</td>
+            <td>{{ product.supplier.name }}</td> -->
+            <td>{{ product.stock_quantity }}</td>
+            <td>{{ product.opex_price }}</td>
+            <!-- <td>{{ product.retailer_price }}</td>
+            <td>{{ product.seller_price }}</td> -->
+            <td>{{ product.regular_price }}</td>
+            <td>{{ product.item_type }}</td>
+            <td>{{ product.item_tax_type }}</td>
+            <td>{{ product.item_status }}</td>
+            <td>
+                <!-- <button pButton icon="pi pi-pencil" class="p-button-rounded p-button-info"
+                    (click)="editProduct(product)">
+                </button> -->
+                <span class="p-buttonset">
+                    <button pButton label="Edit" icon="pi pi-pencil" class="p-button-primary"
+                        (click)="editProduct(product)">
+                    </button>
+                </span>
+            </td>
+        </tr>
+        </ng-template>
+
+        <ng-template pTemplate="summary">
+        <div class="flex items-center justify-between">
+            In total there are {{ products?.length || 0 }} products.
+        </div>
+        </ng-template>
+    </p-table>
+
+</div>
+
+<p-dialog 
+  [(visible)]="productDialog" 
+  header="Edit Product" 
+  [modal]="true" 
+  [closable]="true" 
+  [style]="{ width: '720px' }" 
+  (onHide)="hideDialog()"
 >
-    <ng-template pTemplate="header" let-columns>
-    <tr>
-        <th style="width: 3rem">
-        <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
-        </th>
-        <th *ngFor="let col of cols" [pSortableColumn]="col.field">
-        {{ col.header }}
-        <!-- <p-sortIcon [field]="col.field"></p-sortIcon> -->
-        </th>
-    </tr>
-    </ng-template>
 
-    <ng-template pTemplate="body" let-product>
-    <tr>
-        <td>
-        <p-tableCheckbox [value]="product"></p-tableCheckbox>
-        </td>
-        <td>{{ product.id }}</td>
-        <td>{{ product.name }}</td>
-        <!-- <td>{{ product.description }}</td> -->
-        <td>{{ product.stock_quantity }}</td>
-        <td>{{ product.item_status }}</td>
-        <td>{{ product.category }}</td>
-    </tr>
-    </ng-template>
-
-    <ng-template pTemplate="summary">
-    <div class="flex items-center justify-between">
-        In total there are {{ products?.length || 0 }} products.
+    <div class="p-grid p-fluid">
+        <div class="p-col-12 p-md-12">
+        <label for="name">Name</label>
+        <input id="name" type="text" pInputText [(ngModel)]="productToEdit.name" placeholder="Enter product name" />
+        </div>
+    
+        <div class="p-grid p-col-12">
+            <div class="p-col-6 p-md-6">
+                <label for="opex_price">Opex Price</label>
+                <input id="opex_price" type="number" pInputText [(ngModel)]="productToEdit.opex_price" placeholder="Enter opex price" />
+            </div>
+            <div class="p-col-6 p-md-6">
+                <label for="seller_price">Seller Price</label>
+                <input id="seller_price" type="number" pInputText [(ngModel)]="productToEdit.seller_price" placeholder="Enter seller price" />
+            </div>
+        </div>
+    
+        <div class="p-col-12 p-md-12">
+        <label for="retailer_price">Retailer Price</label>
+        <input id="retailer_price" type="number" pInputText [(ngModel)]="productToEdit.retailer_price" placeholder="Enter retailer price" />
+        </div>
+        <div class="p-col-12 p-md-12">
+        <label for="regular_price">Regular Price</label>
+        <input id="regular_price" type="number" pInputText [(ngModel)]="productToEdit.regular_price" placeholder="Enter regular price" />
+        </div>
+        <div class="p-col-12 p-md-12">
+        <label for="stock_quantity">Stock Quantity</label>
+        <input id="stock_quantity" type="number" pInputText [(ngModel)]="productToEdit.stock_quantity" placeholder="Enter stock quantity" />
+        </div>
+        <div class="p-col-12 p-md-12">
+        <label for="reorder_level">Reorder Level</label>
+        <input id="reorder_level" type="number" pInputText [(ngModel)]="productToEdit.reorder_level" placeholder="Enter reorder level" />
+        </div>
+        <div class="p-col-12 p-md-12">
+        <label for="item_tax_type">Item Tax Type</label>
+        <input id="item_tax_type" type="text" pInputText [(ngModel)]="productToEdit.item_tax_type" placeholder="Enter item tax type" />
+        </div>
+        <div class="p-col-12 p-md-12">
+        <label for="item_type">Item Type</label>
+        <input id="item_type" type="text" pInputText [(ngModel)]="productToEdit.item_type" placeholder="Enter item type" />
+        </div>
+        <div class="p-col-12 p-md-12">
+        <label for="item_status">Item Status</label>
+        <input id="item_status" type="text" pInputText [(ngModel)]="productToEdit.item_status" placeholder="Enter item status" />
+        </div>
+        <div class="p-col-12 p-md-12">
+        <label for="category_id">Category ID</label>
+        <input id="category_id" type="number" pInputText [(ngModel)]="productToEdit.category_id" placeholder="Enter category ID" />
+        </div>
+        <div class="p-col-12 p-md-12">
+        <label for="supplier_id">Supplier ID</label>
+        <input id="supplier_id" type="number" pInputText [(ngModel)]="productToEdit.supplier_id" placeholder="Enter supplier ID" />
+        </div>
+        <div class="p-col-12 p-md-12">
+        <label for="units_of_measure_id">Units of Measure ID</label>
+        <input id="units_of_measure_id" type="number" pInputText [(ngModel)]="productToEdit.units_of_measure_id" placeholder="Enter units of measure ID" />
+        </div>
     </div>
-    </ng-template>
-</p-table>
+  
+  
+  <p-footer>
+    <button pButton label="Cancel" icon="pi pi-times" class="p-button-text" (click)="hideDialog()"></button>
+    <button pButton label="Save" icon="pi pi-check" class="p-button-text" (click)="saveProduct()"></button>
+  </p-footer>
+</p-dialog>
+

@@ -22,15 +22,59 @@ export class AppComponent implements OnInit {
 
     this.items = [
         {
-            label: 'Dashboard',
-            icon: 'pi pi-fw pi-video',
-            routerLink: '/' 
+          label: 'Dashboard',
+          routerLink: '/' 
         },
         {
-            label: 'Product',
-            icon: 'pi pi-fw pi-users',
-            routerLink: '/product'
-        }
+          label: 'Product',
+          items: [
+            { 
+              label: 'Product Listing', 
+              icon: 'pi pi-fw pi-trash',
+              routerLink: '/product',
+            },
+            {
+              label: 'Inventory (Low Stock)', 
+              icon: 'pi pi-fw pi-refresh'
+            }
+          ]
+        },
+        {
+          label: 'Quotation & Payments',
+          items: [
+            { 
+              label: 'Customer Requests', 
+              icon: 'pi pi-fw pi-trash',
+              routerLink: '/product',
+            },
+            {
+              label: 'Pending Payments', 
+              icon: 'pi pi-fw pi-refresh'
+            },
+            {
+              label: 'Customer Account', 
+              icon: 'pi pi-fw pi-refresh'
+            }
+          ]
+        },
+        {
+          label: 'Reports',
+          items: [
+            { 
+              label: 'Sales Report', 
+              icon: 'pi pi-fw pi-trash',
+              routerLink: '/product',
+            },
+            {
+              label: 'Stock Report', 
+              icon: 'pi pi-fw pi-refresh'
+            }
+          ]
+        },
+        {
+          label: 'Settings',
+          routerLink: '/settings' 
+        },
     ];
   }
   

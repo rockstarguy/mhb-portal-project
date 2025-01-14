@@ -27,4 +27,7 @@ export class ProductService {
     return this.http.get<PaginatedResponse<Product>>(`${environment.apiUrl}/products/list/`);
   }
   
+  updateProduct(productId: number, productData: Product): Observable<Product> {
+    return this.http.put<Product>(`${environment.apiUrl}/products/list/${productId}/`, productData);
+  }
 }
