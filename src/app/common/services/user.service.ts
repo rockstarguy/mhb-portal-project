@@ -11,7 +11,7 @@ export class UserService {
   constructor(private http: HttpClient) { }
 
   getUserInfo() {
-      return this.http.get<User[]>(`${environment.apiUrl}/api/user-info/`);
+      return this.http.get<User[]>(`${environment.apiUrl}/user-info/`);
   }
   
 }

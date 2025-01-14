@@ -1,4 +1,7 @@
-
+<!-- 
+{{ categories | json }}
+{{ suppliers | json }}
+{{ unitsOfMeasure | json }} -->
 
 <div class="card" style="margin-top: 35px;">
     <p-toolbar styleClass="p-mb-4">
@@ -10,7 +13,7 @@
         <ng-template pTemplate="right">
             <!-- <p-fileUpload mode="basic" accept="image/*" [maxFileSize]="1000000" label="Import" chooseLabel="Import" class="p-mr-2 p-d-inline-block"></p-fileUpload>
             <button pButton pRipple label="Export" icon="pi pi-upload" class="p-button-help"></button> -->
-            <button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success p-mr-2" (click)="openNew()"></button>
+            <button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success p-mr-2" (click)="showCreateProductDialog()"></button>
             
             <span class="p-input-icon-left">
                 <i class="pi pi-search"></i>
@@ -144,3 +147,75 @@
   </p-footer>
 </p-dialog>
 
+
+<p-dialog [(visible)]="createProductDialog" header="Create New Product" [modal]="true" [closable]="true" [responsive]="true" [style]="{ width: '50vw' }">
+    <div class="container">
+      <form [formGroup]="productForm">
+        <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+        <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+  
+        <!-- Product Name -->
+        <div class="form-group mb-3">
+          <label for="name">Name</label>
+          <input
+            id="name"
+            class="form-control"
+            formControlName="name"
+            placeholder="Enter product name"
+          />
+          <div *ngIf="productForm.get('name')?.invalid && productForm.get('name')?.touched" class="text-danger">
+            Name is required.
+          </div>
+        </div>
+  
+        <!-- Product Description -->
+        <div class="form-group mb-3">
+          <label for="description">Description</label>
+          <textarea
+            id="description"
+            class="form-control"
+            formControlName="description"
+            placeholder="Enter product description"
+          ></textarea>
+          <div *ngIf="productForm.get('description')?.invalid && productForm.get('description')?.touched" class="text-danger">
+            Description is required.
+          </div>
+        </div>
+  
+        <!-- Supplier -->
+        <div class="form-group mb-3">
+          <label for="supplier">Supplier</label>
+          <select id="supplier" class="form-control" formControlName="supplier">
+            <option value="" disabled selected>Select supplier</option>
+            <option *ngFor="let supplier of suppliers" [value]="supplier.id">{{ supplier.name }}</option>
+          </select>
+          <div *ngIf="productForm.get('supplier')?.invalid && productForm.get('supplier')?.touched" class="text-danger">
+            Supplier is required.
+          </div>
+        </div>
+  
+        <!-- Category -->
+        <div class="form-group mb-3">
+          <label for="category">Category</label>
+          <select id="category" class="form-control" formControlName="category">
+            <option value="" disabled selected>Select category</option>
+            <option *ngFor="let category of categories" [value]="category.id">{{ category.name }}</option>
+          </select>
+          <div *ngIf="productForm.get('category')?.invalid && productForm.get('category')?.touched" class="text-danger">
+            Category is required.
+          </div>
+        </div>
+  
+        <!-- Other Fields go here -->
+      </form>
+    </div>
+  
+    <!-- Footer with Cancel and Submit Buttons -->
+    <p-footer>
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">Cancel</button>
+      <button type="button" class="btn btn-primary" [disabled]="productForm.invalid" (click)="onSubmit()">Submit</button>
+    </p-footer>
+  </p-dialog>
+  
+  
+  

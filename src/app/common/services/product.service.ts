@@ -43,4 +43,24 @@ export class ProductService {
   updateProduct(productId: number, productData: Product): Observable<Product> {
     return this.http.put<Product>(`${environment.apiUrl}/products/list/${productId}/`, productData);
   }
+
+  createProduct(productData: any): Observable<any> {
+    return this.http.post(`${environment.apiUrl}/products/list/`, productData);
+  }
+
+  // Function to fetch suppliers
+  getSuppliers(): Observable<any[]> {
+    return this.http.get<any[]>(`${environment.apiUrl}/suppliers/`);
+  }
+
+  // Function to fetch categories
+  getCategories(): Observable<any[]> {
+    return this.http.get<any[]>(`${environment.apiUrl}/categories/`);
+  }
+
+  // Function to fetch suppliers
+  getUnitOfMeasure(): Observable<any[]> {
+    return this.http.get<any[]>(`${environment.apiUrl}/units-of-measure/`);
+  }
+  
 }

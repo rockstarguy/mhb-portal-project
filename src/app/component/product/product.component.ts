@@ -1,9 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { first } from 'rxjs/operators';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { LazyLoadEvent } from 'primeng/api';
+
 import { Product } from '../../common/models/product';
 import { ProductService } from '../../common/services/product.service';
-
-import { LazyLoadEvent } from 'primeng/api';
 
 interface PaginatedResponse<T> {
   count: number; // Total number of items
@@ -26,10 +27,34 @@ export class ProductComponent implements OnInit {
   submitted: boolean = false;
   productToEdit: any = {};
 
+  productForm: FormGroup;
+  suppliers: any[] = [];
+  categories: any[] = [];
+  unitsOfMeasure: any[] = [];
+  successMessage: string = '';
+  errorMessage: string = '';
+  createProductDialog: boolean = false; // For showing Create Product dialog
 
-  constructor(private productService: ProductService) {}
+  constructor( private fb: FormBuilder, private productService: ProductService ) {
+    this.productForm = this.fb.group({
+      name: ['', [Validators.required]],
+      description: ['', [Validators.required]],
+      opex_price: ['', [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
+      seller_price: ['', [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
+      retailer_price: ['', [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
+      regular_price: ['', [Validators.required, Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
+      stock_quantity: ['', [Validators.required, Validators.pattern(/^\d+$/)]],
+      reorder_level: ['', [Validators.required, Validators.pattern(/^\d+$/)]],
+      item_tax_type: ['', [Validators.required]],
+      item_type: ['', [Validators.required]],
+      item_status: ['', [Validators.required]],
+      category: ['', [Validators.required]],
+      supplier: ['', [Validators.required]],
+      units_of_measure: ['', [Validators.required]],
+    });
+  }
 
-  ngOnInit(): void {
+  ngOnInit() {
     // this.loadAllProductList();
 
     // Define columns for PrimeNG table
@@ -47,6 +72,50 @@ export class ProductComponent implements OnInit {
       { field: 'item_tax_type', header: 'Tax Type' },
       { field: 'item_status', header: 'Status' },
     ];
+
+    // Fetch categories and suppliers when component initializes
+    this.getCategories();
+    this.getSuppliers();
+
+  }
+
+  // Function to fetch categories from the service
+  getCategories() {
+    this.productService.getCategories().subscribe(
+      (data) => {
+        console.log("Categories:", data);
+        this.categories = data;
+      },
+      (error) => {
+        this.errorMessage = 'Failed to load categories';
+      }
+    );
+  }
+
+  // Function to fetch suppliers from the service
+  getSuppliers() {
+    this.productService.getSuppliers().subscribe(
+      (data) => {
+        console.log("Suppliers:", data);
+        this.suppliers = data;
+      },
+      (error) => {
+        this.errorMessage = 'Failed to load suppliers';
+      }
+    );
+  }
+
+  // Function to fetch suppliers from the service
+  getUnitOfMeasure() {
+    this.productService.getUnitOfMeasure().subscribe(
+      (data) => {
+        console.log("Units of Measure:", data);
+        this.suppliers = data;
+      },
+      (error) => {
+        this.errorMessage = 'Failed to load suppliers';
+      }
+    );
   }
 
   // loadAllProductList() {
@@ -105,7 +174,6 @@ export class ProductComponent implements OnInit {
     });
   }
   
-
   // Open dialog for editing a product
   editProduct(product: Product) {
     console.log("Editing product:", product);
@@ -137,13 +205,43 @@ export class ProductComponent implements OnInit {
     this.productDialog = false;
   }
 
-  // Other methods for dialog actions
-  openNew() {
-    this.productDialog = true;
-  }
+  // // Other methods for dialog actions
+  // openNewDialog() {
+  //   this.createProductDialog = true;
+  // }
 
   deleteSelectedProducts() {
     // Implement delete logic
   }
+
+  showCreateProductDialog(): void {
+    this.createProductDialog = true;
+  }
+
+  onCancel(): void {
+    this.productForm.reset();
+    this.createProductDialog = false;
+  }
+
+  onSubmit(): void {
+    if (this.productForm.valid) {
+      this.productService.createProduct(this.productForm.value).subscribe({
+        next: (response) => {
+          this.successMessage = 'Product created successfully!';
+          this.errorMessage = '';
+          this.productForm.reset();
+          this.createProductDialog = false; // Close dialog on success
+        },
+        error: (error) => {
+          this.successMessage = '';
+          this.errorMessage = 'Failed to create the product. Please try again.';
+          console.error(error);
+        },
+      });
+    } else {
+      this.errorMessage = 'Please fill in all required fields correctly.';
+    }
+  }
+
 
 }
