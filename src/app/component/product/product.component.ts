@@ -3,6 +3,8 @@ import { first } from 'rxjs/operators';
 import { Product } from '../../common/models/product';
 import { ProductService } from '../../common/services/product.service';
 
+import { LazyLoadEvent } from 'primeng/api';
+
 interface PaginatedResponse<T> {
   count: number; // Total number of items
   next: string | null; // URL for the next page
@@ -28,7 +30,7 @@ export class ProductComponent implements OnInit {
   constructor(private productService: ProductService) {}
 
   ngOnInit(): void {
-    this.loadAllProductList();
+    // this.loadAllProductList();
 
     // Define columns for PrimeNG table
     this.cols = [
@@ -47,25 +49,62 @@ export class ProductComponent implements OnInit {
     ];
   }
 
-  loadAllProductList() {
-    console.log("Loading all products...");
+  // loadAllProductList() {
+  //   console.log("Loading all products...");
+  
+  //   this.productService.getProductList().pipe(first()).subscribe({
+  //     next: (response: PaginatedResponse<Product>) => {
+  //       console.log("Response:", response);
+  //       if (response) {
+  //         this.products = response.results || [];
+  //         this.totalRecords = response.count || 0; // Set the total records
+  //       } else {
+  //         this.products = [];
+  //         this.totalRecords = 0; // Ensure totalRecords is reset if no data
+  //       }
+  
+  //       // Debugging: Check the structure of products
+  //       console.log("Products loaded:", this.products);
+  //       console.log("Total Records:", this.totalRecords);
+  //     },
+  //     error: (error) => {
+  //       console.error("Error loading product list:", error);
+  //     }
+  //   });
+  // }
+  
+  loadProductsLazy(event: LazyLoadEvent) {
 
-    this.productService.getProductList().pipe(first()).subscribe({
+    console.log("Lazy load event:", String(event.first));
+
+    var currentNumber = String(event.first);
+    var page =  0;
+    if (Number(currentNumber) > 1 ) {
+      page = Number(currentNumber.slice(0, -1)) + 1;
+    } else {
+      page = 0;
+    }
+
+  
+    this.productService.getProductList(page).pipe(first()).subscribe({
       next: (response: PaginatedResponse<Product>) => {
-        if (response && response.results) {
-          this.products = response.results;
+        if (response) {
+          this.products = response.results || [];
+          this.totalRecords = response.count || 0;
         } else {
           this.products = [];
+          this.totalRecords = 0;
         }
-
-        // Debugging: Check the structure of products
-        console.log("Products loaded:", this.products);
+  
+        // Debugging
+        console.log("Lazy loaded products:", this.products);
       },
       error: (error) => {
-        console.error("Error loading product list:", error);
+        console.error("Error loading products:", error);
       }
     });
   }
+  
 
   // Open dialog for editing a product
   editProduct(product: Product) {

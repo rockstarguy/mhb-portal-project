@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 
 import { environment } from '../../../environments/environment';
 import { Product } from '../models/product';
@@ -19,12 +19,25 @@ export class ProductService {
 
   constructor(private http: HttpClient) { }
 
-  // getProductList() {
-  //     return this.http.get<Product[]>(`${environment.apiUrl}/products/list/`);
+  // getProductList(): Observable<PaginatedResponse<Product>> {
+  //   return this.http.get<PaginatedResponse<Product>>(`${environment.apiUrl}/products/list/`);
   // }
 
-  getProductList(): Observable<PaginatedResponse<Product>> {
-    return this.http.get<PaginatedResponse<Product>>(`${environment.apiUrl}/products/list/`);
+  // getProductList(page: number = 0, size: number = 10): Observable<PaginatedResponse<Product>> {
+
+  //   const params = new HttpParams()
+  //     .set('page', page.toString())
+  //     .set('size', size.toString());
+  
+  //   return this.http.get<PaginatedResponse<Product>>('/products/list/', { params });
+  // }
+  
+  getProductList(page): Observable<PaginatedResponse<Product>> {
+    if (Number(page) > 1 ) {
+      return this.http.get<PaginatedResponse<Product>>(`${environment.apiUrl}/products/list/?page=${page}`);
+    } else {
+      return this.http.get<PaginatedResponse<Product>>(`${environment.apiUrl}/products/list/`);
+    }
   }
   
   updateProduct(productId: number, productData: Product): Observable<Product> {
