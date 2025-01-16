@@ -1,0 +1,65 @@
+<div class="card" style="margin-top: 35px;">
+    <p-toolbar styleClass="p-mb-4">
+        <ng-template pTemplate="left">
+            <!-- <button pButton pRipple [label]="Delete" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedProducts()" [disabled]="!selectedProducts || !selectedProducts.length"></button> -->
+            <h3>Product Lists</h3>
+        </ng-template>
+
+        <ng-template pTemplate="right">
+            <!-- <p-fileUpload mode="basic" accept="image/*" [maxFileSize]="1000000" label="Import" chooseLabel="Import" class="p-mr-2 p-d-inline-block"></p-fileUpload>
+            <button pButton pRipple label="Export" icon="pi pi-upload" class="p-button-help"></button> -->
+            <!-- <button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success p-mr-2" (click)="showCreateProductDialog()"></button> -->
+            
+            <span class="p-input-icon-left">
+                <i class="pi pi-search"></i>
+                <input pInputText type="text" (input)="dt.filterGlobal($event.target.value, 'contains')" placeholder="Global Search" />
+            </span>
+        </ng-template>
+    </p-toolbar>
+
+    <p-table
+    #dt
+    [value]="products"
+    [paginator]="true"
+    [rows]="10"
+    [lazy]="true"
+    [rowHover]="true"
+    dataKey="id"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    [showCurrentPageReport]="true"
+  >
+    <ng-template pTemplate="header" let-columns>
+      <tr>
+        <th *ngFor="let col of cols" [pSortableColumn]="col.field">
+          {{ col.header }}
+        </th>
+        <th>&nbsp;</th>
+      </tr>
+    </ng-template>
+  
+    <ng-template pTemplate="body" let-product>
+      <tr>
+        <td>{{ product.name }}</td>
+        <td [ngClass]="{'text-danger': product.stock_quantity < 10}">{{ product.stock_quantity }}</td>
+        <td>{{ product.opex_price }}</td>
+        <td>{{ product.regular_price }}</td>
+        <td>{{ product.item_type }}</td>
+        <td>{{ product.item_tax_type }}</td>
+        <td>{{ product.item_status }}</td>
+        <td>
+            <!-- <button class="btn btn-primary btn-sm" (click)="editProduct(product)">Edit</button>
+            <button class="btn btn-danger btn-sm" (click)="deleteProduct(product.id)">Delete</button> -->
+            <button pButton label="Edit" icon="pi pi-pencil" class="p-button-primary btn-sm" (click)="editProduct(product)"></button>
+            <button pButton label="Edit" icon="pi pi-trash" class="p-button-danger btn-sm" (click)="deleteProduct(product)"></button>
+        </td>
+      </tr>
+    </ng-template>
+  
+    <ng-template pTemplate="summary">
+      <div class="flex items-center justify-between">
+        In total there are {{ totalRecords || 0 }} products.
+      </div>
+    </ng-template>
+  </p-table>
+  
+</div>

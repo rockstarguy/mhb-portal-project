@@ -69,8 +69,8 @@
     </ng-template>
   </p-table>
   
-
 </div>
+
 
 <p-dialog 
   [(visible)]="productDialog" 
@@ -150,70 +150,211 @@
 
 <p-dialog [(visible)]="createProductDialog" header="Create New Product" [modal]="true" [closable]="true" [responsive]="true" [style]="{ width: '50vw' }">
     <div class="container">
-      <form [formGroup]="productForm">
-        <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
-        <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
-  
-        <!-- Product Name -->
-        <div class="form-group mb-3">
-          <label for="name">Name</label>
-          <input
-            id="name"
-            class="form-control"
-            formControlName="name"
-            placeholder="Enter product name"
-          />
-          <div *ngIf="productForm.get('name')?.invalid && productForm.get('name')?.touched" class="text-danger">
-            Name is required.
+        <form [formGroup]="productForm">
+          <!-- Success and Error Messages -->
+          <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+          <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+    
+          <!-- Product Name -->
+          <div class="form-group mb-3">
+            <label for="name">Name</label>
+            <input
+              id="name"
+              class="form-control"
+              formControlName="name"
+              placeholder="Enter product name"
+            />
+            <div *ngIf="productForm.get('name')?.invalid && productForm.get('name')?.touched" class="text-danger">
+              Name is required.
+            </div>
           </div>
-        </div>
-  
-        <!-- Product Description -->
-        <div class="form-group mb-3">
-          <label for="description">Description</label>
-          <textarea
-            id="description"
-            class="form-control"
-            formControlName="description"
-            placeholder="Enter product description"
-          ></textarea>
-          <div *ngIf="productForm.get('description')?.invalid && productForm.get('description')?.touched" class="text-danger">
-            Description is required.
+    
+          <!-- Product Description -->
+          <div class="form-group mb-3">
+            <label for="description">Description</label>
+            <textarea
+              id="description"
+              class="form-control"
+              formControlName="description"
+              placeholder="Enter product description"
+            ></textarea>
+            <div *ngIf="productForm.get('description')?.invalid && productForm.get('description')?.touched" class="text-danger">
+              Description is required.
+            </div>
           </div>
-        </div>
-  
-        <!-- Supplier -->
-        <div class="form-group mb-3">
-          <label for="supplier">Supplier</label>
-          <select id="supplier" class="form-control" formControlName="supplier">
-            <option value="" disabled selected>Select supplier</option>
-            <option *ngFor="let supplier of suppliers" [value]="supplier.id">{{ supplier.name }}</option>
-          </select>
-          <div *ngIf="productForm.get('supplier')?.invalid && productForm.get('supplier')?.touched" class="text-danger">
-            Supplier is required.
+    
+          <!-- OPEX Price -->
+          <div class="form-group mb-3">
+            <label for="opex_price">OPEX Price</label>
+            <input
+              id="opex_price"
+              class="form-control"
+              formControlName="opex_price"
+              placeholder="Enter OPEX price"
+              type="number"
+            />
+            <div *ngIf="productForm.get('opex_price')?.invalid && productForm.get('opex_price')?.touched" class="text-danger">
+              OPEX price is required.
+            </div>
           </div>
-        </div>
-  
-        <!-- Category -->
-        <div class="form-group mb-3">
-          <label for="category">Category</label>
-          <select id="category" class="form-control" formControlName="category">
-            <option value="" disabled selected>Select category</option>
-            <option *ngFor="let category of categories" [value]="category.id">{{ category.name }}</option>
-          </select>
-          <div *ngIf="productForm.get('category')?.invalid && productForm.get('category')?.touched" class="text-danger">
-            Category is required.
+    
+          <!-- Seller Price -->
+          <div class="form-group mb-3">
+            <label for="seller_price">Seller Price</label>
+            <input
+              id="seller_price"
+              class="form-control"
+              formControlName="seller_price"
+              placeholder="Enter seller price"
+              type="number"
+            />
+            <div *ngIf="productForm.get('seller_price')?.invalid && productForm.get('seller_price')?.touched" class="text-danger">
+              Seller price is required.
+            </div>
           </div>
-        </div>
-  
-        <!-- Other Fields go here -->
-      </form>
-    </div>
+    
+          <!-- Retailer Price -->
+          <div class="form-group mb-3">
+            <label for="retailer_price">Retailer Price</label>
+            <input
+              id="retailer_price"
+              class="form-control"
+              formControlName="retailer_price"
+              placeholder="Enter retailer price"
+              type="number"
+            />
+            <div *ngIf="productForm.get('retailer_price')?.invalid && productForm.get('retailer_price')?.touched" class="text-danger">
+              Retailer price is required.
+            </div>
+          </div>
+    
+          <!-- Regular Price -->
+          <div class="form-group mb-3">
+            <label for="regular_price">Regular Price</label>
+            <input
+              id="regular_price"
+              class="form-control"
+              formControlName="regular_price"
+              placeholder="Enter regular price"
+              type="number"
+            />
+            <div *ngIf="productForm.get('regular_price')?.invalid && productForm.get('regular_price')?.touched" class="text-danger">
+              Regular price is required.
+            </div>
+          </div>
+    
+          <!-- Stock Quantity -->
+          <div class="form-group mb-3">
+            <label for="stock_quantity">Stock Quantity</label>
+            <input
+              id="stock_quantity"
+              class="form-control"
+              formControlName="stock_quantity"
+              placeholder="Enter stock quantity"
+              type="number"
+            />
+            <div *ngIf="productForm.get('stock_quantity')?.invalid && productForm.get('stock_quantity')?.touched" class="text-danger">
+              Stock quantity is required.
+            </div>
+          </div>
+    
+          <!-- Reorder Level -->
+          <div class="form-group mb-3">
+            <label for="reorder_level">Reorder Level</label>
+            <input
+              id="reorder_level"
+              class="form-control"
+              formControlName="reorder_level"
+              placeholder="Enter reorder level"
+              type="number"
+            />
+            <div *ngIf="productForm.get('reorder_level')?.invalid && productForm.get('reorder_level')?.touched" class="text-danger">
+              Reorder level is required.
+            </div>
+          </div>
+    
+          <!-- Item Tax Type -->
+          <div class="form-group mb-3">
+            <label for="item_tax_type">Item Tax Type</label>
+            <select id="item_tax_type" class="form-control" formControlName="item_tax_type">
+              <option value="" disabled selected>Select tax type</option>
+              <option value="Regular">Regular</option>
+              <option value="Exempt">Exempt</option>
+            </select>
+            <div *ngIf="productForm.get('item_tax_type')?.invalid && productForm.get('item_tax_type')?.touched" class="text-danger">
+              Item tax type is required.
+            </div>
+          </div>
+    
+          <!-- Item Type -->
+          <div class="form-group mb-3">
+            <label for="item_type">Item Type</label>
+            <select id="item_type" class="form-control" formControlName="item_type">
+              <option value="" disabled selected>Select Item Status</option>
+              <option value="Purchased">Purchased</option>
+              <option value="Manufactured">Manufactured</option>
+            </select>
+            <div *ngIf="productForm.get('item_type')?.invalid && productForm.get('item_type')?.touched" class="text-danger">
+              Item status is required.
+            </div>
+          </div>
+
+          <!-- Item Status -->
+          <div class="form-group mb-3">
+            <label for="item_status">Item Status</label>
+            <select id="item_status" class="form-control" formControlName="item_status">
+              <option value="" disabled selected>Select Status</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+            <div *ngIf="productForm.get('item_status')?.invalid && productForm.get('item_status')?.touched" class="text-danger">
+              Item status is required.
+            </div>
+          </div>
+    
+          <!-- Category -->
+          <div class="form-group mb-3">
+            <label for="category">Category</label>
+            <select id="category" class="form-control" formControlName="category">
+              <option value="" disabled selected>Select category</option>
+              <option *ngFor="let category of categories" [value]="category.id">{{ category.name }}</option>
+            </select>
+            <div *ngIf="productForm.get('category')?.invalid && productForm.get('category')?.touched" class="text-danger">
+              Category is required.
+            </div>
+          </div>
+    
+          <!-- Supplier -->
+          <div class="form-group mb-3">
+            <label for="supplier">Supplier</label>
+            <select id="supplier" class="form-control" formControlName="supplier">
+              <option value="" disabled selected>Select supplier</option>
+              <option *ngFor="let supplier of suppliers" [value]="supplier.id">{{ supplier.name }}</option>
+            </select>
+            <div *ngIf="productForm.get('supplier')?.invalid && productForm.get('supplier')?.touched" class="text-danger">
+              Supplier is required.
+            </div>
+          </div>
+
+          <!-- Unit Of Measure -->
+          <div class="form-group mb-3">
+            <label for="units_of_measure">Unit Of Measure</label>
+            <select id="units_of_measure" class="form-control" formControlName="units_of_measure">
+              <option value="" disabled selected>Select supplier</option>
+              <option *ngFor="let units of unitsOfMeasure" [value]="units.id">{{ units.name }}</option>
+            </select>
+            <div *ngIf="productForm.get('units_of_measure')?.invalid && productForm.get('units_of_measure')?.touched" class="text-danger">
+              Supplier is required.
+            </div>
+          </div>
+
+        </form>
+      </div>
   
     <!-- Footer with Cancel and Submit Buttons -->
     <p-footer>
       <button type="button" class="btn btn-secondary" (click)="onCancel()">Cancel</button>
-      <button type="button" class="btn btn-primary" [disabled]="productForm.invalid" (click)="onSubmit()">Submit</button>
+      <button type="button" class="btn btn-primary" (click)="onSubmit()">Submit</button>
     </p-footer>
   </p-dialog>
   

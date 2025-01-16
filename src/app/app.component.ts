@@ -21,61 +21,68 @@ export class AppComponent implements OnInit {
   ngOnInit() {
 
     this.items = [
-        {
-          label: 'Dashboard',
-          routerLink: '/' 
-        },
-        {
-          label: 'Product',
-          items: [
-            { 
-              label: 'Product Listing', 
-              icon: 'pi pi-fw pi-trash',
-              routerLink: '/product',
-            },
-            {
-              label: 'Inventory (Low Stock)', 
-              icon: 'pi pi-fw pi-refresh'
-            }
-          ]
-        },
-        {
-          label: 'Quotation & Payments',
-          items: [
-            { 
-              label: 'Customer Requests', 
-              icon: 'pi pi-fw pi-trash',
-              routerLink: '/product',
-            },
-            {
-              label: 'Pending Payments', 
-              icon: 'pi pi-fw pi-refresh'
-            },
-            {
-              label: 'Customer Account', 
-              icon: 'pi pi-fw pi-refresh'
-            }
-          ]
-        },
-        {
-          label: 'Reports',
-          items: [
-            { 
-              label: 'Sales Report', 
-              icon: 'pi pi-fw pi-trash',
-              routerLink: '/product',
-            },
-            {
-              label: 'Stock Report', 
-              icon: 'pi pi-fw pi-refresh'
-            }
-          ]
-        },
-        {
-          label: 'Settings',
-          routerLink: '/settings' 
-        },
+      {
+        label: 'Dashboard',
+        icon: 'pi pi-fw pi-home',
+        routerLink: '/' 
+      },
+      {
+        label: 'Products',
+        items: [
+          { 
+            label: 'Product List', 
+            icon: 'pi pi-fw pi-list',
+            routerLink: '/products',
+          },
+          {
+            label: 'Low Stock Inventory', 
+            icon: 'pi pi-fw pi-exclamation-triangle',
+            routerLink: '/products/low-stock-inventory'
+          }
+        ]
+      },
+      {
+        label: 'Quotations & Payments',
+        items: [
+          { 
+            label: 'Customer Requests', 
+            icon: 'pi pi-fw pi-users',
+            routerLink: '/quotations/requests',
+          },
+          {
+            label: 'Pending Payments', 
+            icon: 'pi pi-fw pi-money-bill',
+            routerLink: '/payments/pending'
+          },
+          {
+            label: 'Customer Accounts', 
+            icon: 'pi pi-fw pi-id-card',
+            routerLink: '/customers/accounts'
+          }
+        ]
+      },
+      {
+        label: 'Reports',
+        items: [
+          { 
+            label: 'Sales Report', 
+            icon: 'pi pi-fw pi-chart-line',
+            routerLink: '/reports/sales',
+          },
+          {
+            label: 'Stock Report', 
+            icon: 'pi pi-fw pi-box',
+            routerLink: '/reports/stock'
+          }
+        ]
+      },
+      {
+        label: 'Settings',
+        icon: 'pi pi-fw pi-cog',
+        routerLink: '/settings' 
+      }
     ];
+    
   }
   
   logout() {

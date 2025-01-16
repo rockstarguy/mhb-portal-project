@@ -76,6 +76,7 @@ export class ProductComponent implements OnInit {
     // Fetch categories and suppliers when component initializes
     this.getCategories();
     this.getSuppliers();
+    this.getUnitsOfMeasure();
 
   }
 
@@ -104,13 +105,13 @@ export class ProductComponent implements OnInit {
       }
     );
   }
-
+  
   // Function to fetch suppliers from the service
-  getUnitOfMeasure() {
-    this.productService.getUnitOfMeasure().subscribe(
+  getUnitsOfMeasure() {
+    this.productService.getUnitsOfMeasure().subscribe(
       (data) => {
-        console.log("Units of Measure:", data);
-        this.suppliers = data;
+        console.log("Units Of Measure:", data);
+        this.unitsOfMeasure = data;
       },
       (error) => {
         this.errorMessage = 'Failed to load suppliers';
@@ -118,29 +119,31 @@ export class ProductComponent implements OnInit {
     );
   }
 
-  // loadAllProductList() {
-  //   console.log("Loading all products...");
+
+  loadAllProductList() {
+    console.log("Loading all products...");
+    var page =  0;
+
+    this.productService.getProductList(page).pipe(first()).subscribe({
+      next: (response: PaginatedResponse<Product>) => {
+        console.log("Response:", response);
+        if (response) {
+          this.products = response.results || [];
+          this.totalRecords = response.count || 0; // Set the total records
+        } else {
+          this.products = [];
+          this.totalRecords = 0; // Ensure totalRecords is reset if no data
+        }
   
-  //   this.productService.getProductList().pipe(first()).subscribe({
-  //     next: (response: PaginatedResponse<Product>) => {
-  //       console.log("Response:", response);
-  //       if (response) {
-  //         this.products = response.results || [];
-  //         this.totalRecords = response.count || 0; // Set the total records
-  //       } else {
-  //         this.products = [];
-  //         this.totalRecords = 0; // Ensure totalRecords is reset if no data
-  //       }
-  
-  //       // Debugging: Check the structure of products
-  //       console.log("Products loaded:", this.products);
-  //       console.log("Total Records:", this.totalRecords);
-  //     },
-  //     error: (error) => {
-  //       console.error("Error loading product list:", error);
-  //     }
-  //   });
-  // }
+        // Debugging: Check the structure of products
+        console.log("Products loaded:", this.products);
+        console.log("Total Records:", this.totalRecords);
+      },
+      error: (error) => {
+        console.error("Error loading product list:", error);
+      }
+    });
+  }
   
   loadProductsLazy(event: LazyLoadEvent) {
 

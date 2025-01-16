@@ -7,12 +7,14 @@ import { LoginComponent } from './component/login/login.component';
 import { ProductComponent } from './component/product/product.component';
 
 import { AuthGuard } from './common/helpers/auth.guard';
+import { LowStockInventoryComponent } from './component/low-stock-inventory/low-stock-inventory.component';
 
 const routes: Routes = [
   // { path: 'hello', component: HelloworldComponent }
   { path: '', component: HomeComponent, canActivate: [AuthGuard] },
   { path: 'login', component: LoginComponent },
-  { path: 'product', component: ProductComponent, canActivate: [AuthGuard] },
+  { path: 'products', component: ProductComponent, canActivate: [AuthGuard] },
+  { path: 'products/low-stock-inventory', component: LowStockInventoryComponent, canActivate: [AuthGuard] },
 
   // otherwise redirect to home
   { path: '**', redirectTo: '' }

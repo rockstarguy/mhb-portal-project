@@ -36,6 +36,7 @@ import {MegaMenuModule} from 'primeng/megamenu';
 import {PanelModule} from 'primeng/panel';
 
 import {CardModule} from 'primeng/card';
+import { LowStockInventoryComponent } from './component/low-stock-inventory/low-stock-inventory.component';
 
 
 
@@ -68,7 +69,8 @@ import {CardModule} from 'primeng/card';
     HelloworldComponent,
     HomeComponent,
     LoginComponent,
-    ProductComponent
+    ProductComponent,
+    LowStockInventoryComponent
   ],
 
   providers: [

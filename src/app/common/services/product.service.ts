@@ -59,7 +59,7 @@ export class ProductService {
   }
 
   // Function to fetch suppliers
-  getUnitOfMeasure(): Observable<any[]> {
+  getUnitsOfMeasure(): Observable<any[]> {
     return this.http.get<any[]>(`${environment.apiUrl}/units-of-measure/`);
   }
   
