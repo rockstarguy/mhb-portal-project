@@ -52,7 +52,7 @@ export class AppComponent implements OnInit {
           {
             label: 'Pending Payments', 
             icon: 'pi pi-fw pi-money-bill',
-            routerLink: '/payments/pending'
+            routerLink: '/quotations/payments'
           },
           {
             label: 'Customer Accounts', 

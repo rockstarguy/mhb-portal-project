@@ -63,3 +63,20 @@
       }
   }
 }
+
+
+.footer-container {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.left-footer {
+  display: flex;
+  align-items: center;
+}
+
+.right-footer {
+  display: flex;
+  gap: 10px;
+}

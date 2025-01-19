@@ -27,6 +27,7 @@ export class QuotationRequest {
     payment_terms: string;
     valid_until: string;
     items: any[];
+    total_amount: string;
     remarks: string;
     status: string;
     created_at: string;

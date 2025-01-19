@@ -39,6 +39,7 @@ import {CardModule} from 'primeng/card';
 
 import { LowStockInventoryComponent } from './component/low-stock-inventory/low-stock-inventory.component';
 import { QuotationComponent } from './component/quotation/quotation.component';
+import { PaymentComponent } from './component/payment/payment.component';
 
 
 
@@ -74,7 +75,8 @@ import { QuotationComponent } from './component/quotation/quotation.component';
     LoginComponent,
     ProductComponent,
     LowStockInventoryComponent,
-    QuotationComponent
+    QuotationComponent,
+    PaymentComponent
   ],
 
   providers: [

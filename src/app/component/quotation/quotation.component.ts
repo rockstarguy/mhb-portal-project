@@ -28,6 +28,7 @@ export class QuotationComponent implements OnInit {
 
   productOrderList: QuotationItem[] = [];
   productListDialog: boolean = false;
+  orderTotalAmount: number = 0;
 
   constructor(
     private fb: FormBuilder, 
@@ -68,6 +69,7 @@ export class QuotationComponent implements OnInit {
     var page =  0;
     this.quotationService.getAllQuotations(page).pipe(first()).subscribe({
       next: (response: PaginatedResponse<QuotationRequest>) => {
+        console.log('Response:', response);
         this.quotations = response.results || []; // Store the fetched data
         console.log('Quotations:', this.quotations || []);
         this.loading = false; // Hide loading spinner
@@ -120,12 +122,14 @@ export class QuotationComponent implements OnInit {
     }
   }
 
-  showProductListDialog(items: QuotationItem[]) {
+  showProductListDialog(items: QuotationItem[], totalAmount: number) {
     console.log('Items:', items);
     this.productOrderList = items;
+    this.orderTotalAmount = totalAmount;
     this.productListDialog = true;
   }
   hideProductListDialogg() {
+    this.orderTotalAmount = null;
     this.productListDialog = false;
   }
 
