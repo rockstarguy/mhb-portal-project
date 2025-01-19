@@ -10,6 +10,8 @@ import { AuthGuard } from './common/helpers/auth.guard';
 import { LowStockInventoryComponent } from './component/low-stock-inventory/low-stock-inventory.component';
 import { QuotationComponent } from './component/quotation/quotation.component';
 import { PaymentComponent } from './component/payment/payment.component';
+import { CustomerComponent } from './component/customer/customer.component';
+import { SalesReportComponent } from './component/sales-report/sales-report.component';
 
 const routes: Routes = [
   // { path: 'hello', component: HelloworldComponent }
@@ -19,7 +21,8 @@ const routes: Routes = [
   { path: 'products/low-stock-inventory', component: LowStockInventoryComponent, canActivate: [AuthGuard] },
   { path: 'quotations/requests', component: QuotationComponent, canActivate: [AuthGuard] },
   { path: 'quotations/payments', component: PaymentComponent, canActivate: [AuthGuard] },
-
+  { path: 'customers/accounts', component: CustomerComponent, canActivate: [AuthGuard] },
+  { path: 'reports/sales', component: SalesReportComponent, canActivate: [AuthGuard] },
 
   // otherwise redirect to home
   { path: '**', redirectTo: '' }

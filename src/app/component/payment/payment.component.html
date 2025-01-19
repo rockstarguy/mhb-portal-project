@@ -1,6 +1,22 @@
 <div class="card" style="margin-top: 35px;">
-    <h2>Payments</h2>
-    <p-table [value]="payments" [paginator]="true" [rows]="10">
+    <p-toolbar styleClass="p-mb-4">
+        <ng-template pTemplate="left">
+            <!-- <button pButton pRipple [label]="Delete" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedProducts()" [disabled]="!selectedProducts || !selectedProducts.length"></button> -->
+            <h3>Pending Payments</h3>
+        </ng-template>
+
+        <ng-template pTemplate="right">
+            <!-- <p-fileUpload mode="basic" accept="image/*" [maxFileSize]="1000000" label="Import" chooseLabel="Import" class="p-mr-2 p-d-inline-block"></p-fileUpload>
+            <button pButton pRipple label="Export" icon="pi pi-upload" class="p-button-help"></button> -->
+            <!-- <button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success p-mr-2" (click)="showCreateProductDialog()"></button> -->
+            
+            <span class="p-input-icon-left">
+                <i class="pi pi-search"></i>
+                <input pInputText type="text" (input)="dt.filterGlobal($event.target.value, 'contains')" placeholder="Global Search" />
+            </span>
+        </ng-template>
+    </p-toolbar>
+    <p-table [value]="payments" [paginator]="true" [rows]="10" [loading]="loading">
       <ng-template pTemplate="header">
         <tr>
           <th>Transaction Reference</th>
@@ -28,10 +44,58 @@
           <td>{{ payment.quotation_request.valid_until }}</td>
           <td>
             <!-- <button pButton pRipple icon="pi pi-print" class="p-button-success print-button p-mr-2"></button> -->
-            <button pButton type="button" icon="pi pi-eye" class="p-button-success btn-custom-button p-mr-2" (click)="viewPayment(payment)"></button>
+            <button pButton type="button" icon="pi pi-eye" class="p-button-success btn-custom-button p-mr-2" (click)="selectPayment(payment.id)"></button>
             <button pButton type="button" icon="pi pi-align-left" class="p-button-primary btn-custom-button p-mr-2" (click)="createNotes(payment)"></button>
         </tr>
       </ng-template>
     </p-table>
   </div>
+  
+
+  <p-dialog [(visible)]="paymentDialog" header="Process payment" [modal]="true" [closable]="true" [responsive]="true" [style]="{ width: '50vw' }">
+
+    <div class="card">
+        <h2>Payments</h2>
+      
+        <table class="p-datatable">
+          <thead>
+            <tr>
+              <th>Transaction Ref</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let payment of payments">
+              <td>{{ payment.transaction_reference }}</td>
+              <td>{{ payment.amount_paid | currency }}</td>
+              <td>{{ payment.payment_method }}</td>
+              <td>{{ payment.payment_status }}</td>
+              <td>
+                <button (click)="selectPayment(payment)" class="p-button p-button-primary">Edit</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      
+        <!-- Edit Payment Status Modal -->
+        <div *ngIf="selectedPayment" class="modal">
+          <h3>Edit Payment Status</h3>
+          <p>Transaction: {{ selectedPayment.transaction_reference }}</p>
+      
+          <label for="status">Status:</label>
+          <select [(ngModel)]="updatedStatus">
+            <option value="Pending">Pending</option>
+            <option value="Completed">Completed</option>
+          </select>
+      
+          <button (click)="updatePayment()" class="p-button p-button-success">Save</button>
+          <button (click)="selectedPayment = null" class="p-button p-button-secondary">Cancel</button>
+        </div>
+      </div>
+
+  </p-dialog>
+  
   

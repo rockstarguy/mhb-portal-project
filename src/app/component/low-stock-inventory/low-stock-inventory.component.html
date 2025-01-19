@@ -2,7 +2,7 @@
     <p-toolbar styleClass="p-mb-4">
         <ng-template pTemplate="left">
             <!-- <button pButton pRipple [label]="Delete" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedProducts()" [disabled]="!selectedProducts || !selectedProducts.length"></button> -->
-            <h3>Product Lists</h3>
+            <h3>Low Stock Inventory</h3>
         </ng-template>
 
         <ng-template pTemplate="right">
@@ -21,6 +21,7 @@
     #dt
     [value]="products"
     [paginator]="true"
+    [loading]="loading"
     [rows]="10"
     [lazy]="true"
     [rowHover]="true"
@@ -49,8 +50,8 @@
         <td>
             <!-- <button class="btn btn-primary btn-sm" (click)="editProduct(product)">Edit</button>
             <button class="btn btn-danger btn-sm" (click)="deleteProduct(product.id)">Delete</button> -->
-            <button pButton label="Edit" icon="pi pi-pencil" class="p-button-primary btn-sm" (click)="editProduct(product)"></button>
-            <button pButton label="Edit" icon="pi pi-trash" class="p-button-danger btn-sm" (click)="deleteProduct(product)"></button>
+            <button pButton icon="pi pi-pencil" class="p-button-primary btn-custom-button btn-sm" (click)="editProduct(product)"></button>
+            <button pButton icon="pi pi-trash" class="p-button-danger btn-custom-button btn-sm" (click)="deleteProduct(product)"></button>
         </td>
       </tr>
     </ng-template>

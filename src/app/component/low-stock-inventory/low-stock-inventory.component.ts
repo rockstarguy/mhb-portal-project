@@ -11,14 +11,28 @@ import { LowStockInventoryService } from 'src/app/common/services/low-stock-inve
 export class LowStockInventoryComponent implements OnInit {
 
   products: Product[] = []; 
+  cols: any[];
   successMessage = '';
   errorMessage = '';
   currentPage = 0;
+  loading: boolean = false; 
 
   constructor( private lowStockInventoryService: LowStockInventoryService) { }
 
   ngOnInit(): void {
+    this.loading = true;
     this.loadProducts();
+
+    this.cols = [
+      { field: 'name', header: 'Name' },
+      { field: 'stock_quantity', header: 'Quantity' },
+      { field: 'opex_price', header: 'Opex Price' },
+      { field: 'regular_price', header: 'Regular Price' },
+      { field: 'item_type', header: 'Item Type' },
+      { field: 'item_tax_type', header: 'Tax Type' },
+      { field: 'item_status', header: 'Status' },
+    ];
+
   }
 
   // loadAllProductList() {
@@ -44,8 +58,10 @@ export class LowStockInventoryComponent implements OnInit {
         this.products = data.results;
         this.successMessage = 'Products loaded successfully!';
         console.log("loadProducts", this.products);
+        this.loading = false;
       },
       (error) => {
+        this.loading = false;
         this.errorMessage = 'Failed to load products.';
       }
     );
@@ -64,6 +80,7 @@ export class LowStockInventoryComponent implements OnInit {
 
   // Delete a product
   deleteProduct(productId: number): void {
+    this.loading = true;
     if (confirm('Are you sure you want to delete this product?')) {
       this.lowStockInventoryService.deleteProduct(productId).subscribe(
         () => {
@@ -71,6 +88,7 @@ export class LowStockInventoryComponent implements OnInit {
           this.loadProducts(); // Reload the product list
         },
         (error) => {
+          this.loading = false;
           this.errorMessage = 'Failed to delete the product.';
         }
       );

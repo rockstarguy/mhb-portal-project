@@ -1,0 +1,57 @@
+<div class="card" style="margin-top: 35px;">
+    <p-toolbar styleClass="p-mb-4">
+        <ng-template pTemplate="left">
+            <!-- <button pButton pRipple [label]="Delete" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedProducts()" [disabled]="!selectedProducts || !selectedProducts.length"></button> -->
+            <h3>Sales Reports</h3>
+        </ng-template>
+
+        <ng-template pTemplate="right">
+            <!-- <p-fileUpload mode="basic" accept="image/*" [maxFileSize]="1000000" label="Import" chooseLabel="Import" class="p-mr-2 p-d-inline-block"></p-fileUpload>
+            <button pButton pRipple label="Export" icon="pi pi-upload" class="p-button-help"></button> -->
+            <!-- <button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success p-mr-2" (click)="showCreateProductDialog()"></button> -->
+            
+            <!-- <span class="p-input-icon-left">
+                <i class="pi pi-search"></i>
+                <input pInputText type="text" (input)="dt.filterGlobal($event.target.value, 'contains')" placeholder="Global Search" />
+            </span> -->
+        </ng-template>
+    </p-toolbar>
+  
+    <!-- Sales Report Form -->
+    <form (ngSubmit)="searchSalesReports()">
+      <div class="p-fluid p-formgrid p-grid">
+        <div class="p-field p-col-12 p-md-3">
+          <label for="startDate">Start Date</label>
+          <input pInputText type="date" id="startDate" [(ngModel)]="startDate" name="startDate" required />
+        </div>
+        <div class="p-field p-col-12 p-md-3">
+          <label for="endDate">End Date</label>
+          <input pInputText type="date" id="endDate" [(ngModel)]="endDate" name="endDate" required />
+        </div>
+        <div class="p-field p-col-12 p-md-3">
+          <button pButton type="submit" label="Search"></button>
+        </div>
+      </div>
+    </form>
+  
+    <!-- Sales Report Table -->
+    <p-table [value]="salesReports" [paginator]="true" [rows]="5" [responsive]="true">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Product</th>
+          <th>Quantity</th>
+          <th>Total Sales</th>
+          <th>Date</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-sale>
+        <tr>
+          <td>{{ sale.product }}</td>
+          <td>{{ sale.quantity }}</td>
+          <td>{{ sale.totalSales | currency }}</td>
+          <td>{{ sale.date }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  

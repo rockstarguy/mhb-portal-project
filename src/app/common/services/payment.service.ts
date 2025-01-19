@@ -19,11 +19,9 @@ export class PaymentService {
     );
   }
 
-  // Fetch a single payment by ID
-  getPaymentById(id: number): Observable<Payment> {
-    return this.http.get<Payment>(`${environment.apiUrl}/payments/${id}/`);
+  // Update payment details
+  updatePayment(paymentId: number, updatedData: any): Observable<Payment> {
+    return this.http.put<Payment>(`${environment.apiUrl}/payments/${paymentId}/`, updatedData);
   }
-  
-
 
 }

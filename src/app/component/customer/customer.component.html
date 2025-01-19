@@ -1,0 +1,56 @@
+<div class="card" style="margin-top: 35px;">
+    <p-toolbar styleClass="p-mb-4">
+        <ng-template pTemplate="left">
+            <!-- <button pButton pRipple [label]="Delete" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedProducts()" [disabled]="!selectedProducts || !selectedProducts.length"></button> -->
+            <h3>Customer Account</h3>
+        </ng-template>
+
+        <ng-template pTemplate="right">
+            <!-- <p-fileUpload mode="basic" accept="image/*" [maxFileSize]="1000000" label="Import" chooseLabel="Import" class="p-mr-2 p-d-inline-block"></p-fileUpload>
+            <button pButton pRipple label="Export" icon="pi pi-upload" class="p-button-help"></button> -->
+            <!-- <button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success p-mr-2" (click)="showCreateProductDialog()"></button> -->
+            
+            <span class="p-input-icon-left">
+                <i class="pi pi-search"></i>
+                <input pInputText type="text" (input)="dt.filterGlobal($event.target.value, 'contains')" placeholder="Global Search" />
+            </span>
+        </ng-template>
+    </p-toolbar>
+  
+    <table class="p-datatable">
+      <thead>
+        <tr>
+          <th>Full Name</th>
+          <th>Company</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let customer of customers">
+          <td>{{ customer.first_name }} {{ customer.last_name }}</td>
+          <td>{{ customer.company_name }}</td>
+          <td>{{ customer.contact_email }}</td>
+          <td>{{ customer.contact_phone }}</td>
+          <td>
+            <button (click)="selectCustomer(customer)" class="p-button p-button-primary">View</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  
+    <!-- Customer Detail Modal -->
+    <div *ngIf="selectedCustomer" class="modal">
+      <h3>Customer Details</h3>
+      <p><strong>Name:</strong> {{ selectedCustomer.first_name }} {{ selectedCustomer.last_name }}</p>
+      <p><strong>Company:</strong> {{ selectedCustomer.company_name }}</p>
+      <p><strong>Email:</strong> {{ selectedCustomer.contact_email }}</p>
+      <p><strong>Phone:</strong> {{ selectedCustomer.contact_phone }}</p>
+      <p><strong>Address:</strong> {{ selectedCustomer.company_address }}</p>
+      <p><strong>Job Title:</strong> {{ selectedCustomer.job_title }}</p>
+      <p><strong>Secondary Contact:</strong> {{ selectedCustomer.secondary_contact_name }} - {{ selectedCustomer.secondary_contact_phone }}</p>
+      <button (click)="selectedCustomer = null" class="p-button p-button-secondary">Close</button>
+    </div>
+  </div>
+  

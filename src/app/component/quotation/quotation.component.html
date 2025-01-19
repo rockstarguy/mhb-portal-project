@@ -32,6 +32,23 @@
   
   
  <div class="card" style="margin-top: 35px;">
+  <p-toolbar styleClass="p-mb-4">
+    <ng-template pTemplate="left">
+        <!-- <button pButton pRipple [label]="Delete" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedProducts()" [disabled]="!selectedProducts || !selectedProducts.length"></button> -->
+        <h3>Quotation Request</h3>
+    </ng-template>
+
+    <ng-template pTemplate="right">
+        <!-- <p-fileUpload mode="basic" accept="image/*" [maxFileSize]="1000000" label="Import" chooseLabel="Import" class="p-mr-2 p-d-inline-block"></p-fileUpload>
+        <button pButton pRipple label="Export" icon="pi pi-upload" class="p-button-help"></button> -->
+        <!-- <button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success p-mr-2" (click)="showCreateProductDialog()"></button> -->
+        
+        <span class="p-input-icon-left">
+            <i class="pi pi-search"></i>
+            <input pInputText type="text" (input)="dt.filterGlobal($event.target.value, 'contains')" placeholder="Global Search" />
+        </span>
+    </ng-template>
+</p-toolbar>
     <div class="p-fluid">
         <p-table
         [value]="quotations"
@@ -84,7 +101,7 @@
 <p-dialog [blockScroll]="false" [(visible)]="productListDialog" [style]="{width: '50vw'}" [closable]="true"  [baseZIndex]="10000" [maximizable]="true" [modal]="true" [resizable]="true" [contentStyle]="{height: '420px'}">
   
   <p-header>
-    <button type="button" pButton pRipple icon="pi pi-comments"  class="p-mr-2" pTooltip="Make a notes" tooltipPosition="bottom"></button>
+    <!-- <button type="button" pButton pRipple icon="pi pi-comments"  class="p-mr-2" pTooltip="Make a notes" tooltipPosition="bottom"></button> -->
     <button pButton pRipple icon="pi pi-print" class="p-button-help p-mr-2"></button>
   </p-header>
 

@@ -45,7 +45,7 @@ export class AppComponent implements OnInit {
         label: 'Quotations & Payments',
         items: [
           { 
-            label: 'Customer Requests', 
+            label: 'Quotation Requests', 
             icon: 'pi pi-fw pi-users',
             routerLink: '/quotations/requests',
           },

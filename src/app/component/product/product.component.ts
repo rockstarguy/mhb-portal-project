@@ -26,6 +26,7 @@ export class ProductComponent implements OnInit {
   productDialog: boolean = false; // For showing dialog
   submitted: boolean = false;
   productToEdit: any = {};
+  loading: boolean = false; 
 
   productForm: FormGroup;
   suppliers: any[] = [];
@@ -121,6 +122,7 @@ export class ProductComponent implements OnInit {
 
 
   loadAllProductList() {
+    this.loading = true; 
     console.log("Loading all products...");
     var page =  0;
 
@@ -134,19 +136,20 @@ export class ProductComponent implements OnInit {
           this.products = [];
           this.totalRecords = 0; // Ensure totalRecords is reset if no data
         }
-  
+        this.loading = false;
         // Debugging: Check the structure of products
         console.log("Products loaded:", this.products);
         console.log("Total Records:", this.totalRecords);
       },
       error: (error) => {
         console.error("Error loading product list:", error);
+        this.loading = false;
       }
     });
   }
   
   loadProductsLazy(event: LazyLoadEvent) {
-
+    this.loading = true; 
     console.log("Lazy load event:", String(event.first));
 
     var currentNumber = String(event.first);
@@ -167,12 +170,13 @@ export class ProductComponent implements OnInit {
           this.products = [];
           this.totalRecords = 0;
         }
-  
+        this.loading = false;
         // Debugging
         console.log("Lazy loaded products:", this.products);
       },
       error: (error) => {
         console.error("Error loading products:", error);
+        this.loading = false;
       }
     });
   }
@@ -187,6 +191,7 @@ export class ProductComponent implements OnInit {
 
   // Save updated product details
   saveProduct() {
+    this.loading = true;
     if (this.productToEdit) {
       this.productService.updateProduct(this.productToEdit.id, this.productToEdit).pipe(first()).subscribe({
         next: (updatedProduct) => {
@@ -196,9 +201,12 @@ export class ProductComponent implements OnInit {
             this.products[index] = updatedProduct;
           }
           this.productDialog = false;
+          this.loading = false;
+          this.loadAllProductList();
         },
         error: (error) => {
           console.error("Error updating product:", error);
+          this.loading = false;
         }
       });
     }
