@@ -1,0 +1,172 @@
+
+<!-- <div *ngIf="quotation">
+    <h2>Quotation Details</h2>
+    
+    <p><strong>Customer ID:</strong> {{ quotation.customer }}</p>
+    <p><strong>Payment Terms:</strong> {{ quotation.payment_terms }}</p>
+    <p><strong>Remarks:</strong> {{ quotation.remarks }}</p>
+  
+    <h3>Quotation Items</h3>
+  
+    <p-table [value]="quotation.quotation_items" [paginator]="true" [rows]="5" responsiveLayout="scroll">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Product ID</th>
+          <th>Quantity</th>
+          <th>Unit Price</th>
+          <th>Total Price</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item>
+        <tr>
+          <td>{{ item.product }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>{{ item.unit_price | currency }}</td>
+          <td>{{ (item.quantity * item.unit_price) | currency }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  
+    <button pButton type="button" label="Save Quotation" (click)="saveQuotation()"></button>
+  </div> -->
+  
+  
+ <div class="card" style="margin-top: 35px;">
+    <div class="p-fluid">
+        <p-table
+        [value]="quotations"
+        [loading]="loading"
+        [paginator]="true"
+        [rows]="10"
+        responsiveLayout="scroll"
+        >
+        <ng-template pTemplate="header">
+            <tr>
+            <th>Quotation Number</th>
+            <th>Customer</th>
+            <th>Payment Terms</th>
+            <th>Payment Status</th>
+            <th>Valid Until</th>
+            <th>Remarks</th>
+            <th>&nbsp;</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-quotation>
+            <tr>
+            <td>{{ quotation.quotation_number }}</td>
+            <td>{{ quotation.customer.company_name }}</td>
+            <td>{{ quotation.payment_terms }}</td>
+            <td>{{ quotation.status }}</td>
+            <td>{{ quotation.valid_until | date }}</td>
+            <td>{{ quotation.remarks }}</td>
+            <td>
+                <!-- <ul>
+                <li *ngFor="let item of quotation.items">
+                    {{ item.quantity }} x {{ item.product?.name | json }} @ {{ item.unit_price | currency }}
+                </li>
+                </ul> -->
+                <!-- <button pButton type="button" icon="pi pi-check" iconPos="left"></button> -->
+                <!-- <button type="button" (click)="showProductListDialog()" icon="pi pi-info-circle" label="Show"></button> -->
+                <!-- <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success p-mr-2" (click)="editProduct(product)"></button> -->
+                <button pButton label="Order List" icon="pi pi-image" class="p-button-primary btn-sm" (click)="showProductListDialog(quotation.items)"></button>
+            </td>
+            
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr>
+            <td colspan="5" class="p-text-center">No quotations found.</td>
+            </tr>
+        </ng-template>
+        </p-table>
+    </div>
+</div>
+  
+
+<p-dialog [blockScroll]="false" [(visible)]="productListDialog" [style]="{width: '50vw'}" [closable]="true"  [baseZIndex]="10000" [maximizable]="true" [modal]="true" [resizable]="true" [contentStyle]="{height: '420px'}">
+  
+  <p-header>
+    <button type="button" pButton pRipple icon="pi pi-comments"  class="p-mr-2" pTooltip="Make a notes" tooltipPosition="bottom"></button>
+    <button pButton pRipple icon="pi pi-print" class="p-button-help p-mr-2"></button>
+  </p-header>
+
+  <p-table [value]="productOrderList" [scrollable]="true" scrollHeight="flex">
+      <ng-template pTemplate="header">
+          <tr>
+              <th>Product Name</th>
+              <th>Unit Price</th>
+              <th>Quantity</th>
+              <th>SubTotal</th>
+          </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-quotation>
+          <tr>
+              <td>{{quotation.product?.name}}</td>
+              <td>{{quotation.unit_price}}</td>
+              <td>{{quotation.quantity}}</td>
+              <td>{{quotation.subtotal}}</td>
+
+          </tr>
+      </ng-template>
+  </p-table>
+  <ng-template pTemplate="footer">
+    <button type="button" pButton pRipple label="proceed for payment" icon="pi pi-file-excel" (click)="ProcessPayment()" class="p-button-success p-mr-2"  pTooltip="Proceed for payment" tooltipPosition="bottom"></button>
+        
+      <!-- <button type="button" pButton pRipple icon="pi pi-times" (click)="hideProductListDialogg=false" label="Dismiss" class="p-button-text"></button> -->
+  </ng-template>        
+</p-dialog>
+
+
+
+<!--
+<div class="p-fluid">
+    <form [formGroup]="quotationForm" (ngSubmit)="submitQuotation()">
+      <div class="p-field">
+        <label for="customerId">Customer ID</label>
+        <input id="customerId" formControlName="customerId" pInputText type="number" />
+        <small *ngIf="quotationForm.get('customerId').invalid && quotationForm.get('customerId').touched" class="p-error">
+          Customer ID is required.
+        </small>
+      </div>
+  
+      <div class="p-field">
+        <label for="paymentTerms">Payment Terms</label>
+        <input id="paymentTerms" formControlName="paymentTerms" pInputText type="text" />
+        <small *ngIf="quotationForm.get('paymentTerms').invalid && quotationForm.get('paymentTerms').touched" class="p-error">
+          Payment Terms are required.
+        </small>
+      </div>
+  
+      <div class="p-field">
+        <label for="remarks">Remarks</label>
+        <textarea id="remarks" formControlName="remarks" pInputTextarea></textarea>
+      </div>
+  
+      <div formArrayName="items">
+        <div *ngFor="let item of items.controls; let i = index" [formGroupName]="i" class="p-fieldset">
+          <legend>Item {{ i + 1 }}</legend>
+  
+          <div class="p-field">
+            <label for="productId-{{ i }}">Product ID</label>
+            <input id="productId-{{ i }}" formControlName="productId" pInputText type="number" />
+          </div>
+  
+          <div class="p-field">
+            <label for="quantity-{{ i }}">Quantity</label>
+            <input id="quantity-{{ i }}" formControlName="quantity" pInputText type="number" />
+          </div>
+  
+          <div class="p-field">
+            <label for="unitPrice-{{ i }}">Unit Price</label>
+            <input id="unitPrice-{{ i }}" formControlName="unitPrice" pInputText type="number" />
+          </div>
+  
+          <button type="button" pButton label="Remove Item" (click)="removeItem(i)" *ngIf="items.length > 1"></button>
+        </div>
+      </div>
+  
+      <button type="button" pButton label="Add Item" icon="pi pi-plus" (click)="addItem()"></button>
+      <button type="submit" pButton label="Submit Quotation" icon="pi pi-check"></button>
+    </form>
+  </div>
+   -->

@@ -34,9 +34,11 @@ import {MenubarModule} from 'primeng/menubar';
 import {MenuItem} from 'primeng/api';
 import {MegaMenuModule} from 'primeng/megamenu';
 import {PanelModule} from 'primeng/panel';
-
+import {OrderListModule} from 'primeng/orderlist';
 import {CardModule} from 'primeng/card';
+
 import { LowStockInventoryComponent } from './component/low-stock-inventory/low-stock-inventory.component';
+import { QuotationComponent } from './component/quotation/quotation.component';
 
 
 
@@ -62,7 +64,8 @@ import { LowStockInventoryComponent } from './component/low-stock-inventory/low-
     MegaMenuModule,
     FieldsetModule,
     PanelModule,
-    CardModule
+    CardModule,
+    OrderListModule
   ],
   declarations: [
     AppComponent,
@@ -70,7 +73,8 @@ import { LowStockInventoryComponent } from './component/low-stock-inventory/low-
     HomeComponent,
     LoginComponent,
     ProductComponent,
-    LowStockInventoryComponent
+    LowStockInventoryComponent,
+    QuotationComponent
   ],
 
   providers: [
