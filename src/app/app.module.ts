@@ -43,7 +43,9 @@ import { PaymentComponent } from './component/payment/payment.component';
 import { CustomerComponent } from './component/customer/customer.component';
 import { SalesReportComponent } from './component/sales-report/sales-report.component';
 
-
+import { ChartModule } from 'primeng/chart';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
 
 @NgModule({
   imports: [
@@ -68,6 +70,8 @@ import { SalesReportComponent } from './component/sales-report/sales-report.comp
     FieldsetModule,
     PanelModule,
     CardModule,
+    ChartModule,
+    ToastModule,
     OrderListModule
   ],
   declarations: [
@@ -84,6 +88,7 @@ import { SalesReportComponent } from './component/sales-report/sales-report.comp
   ],
 
   providers: [
+    MessageService,
     { provide: HTTP_INTERCEPTORS, useClass: BasicAuthInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true }
   ],

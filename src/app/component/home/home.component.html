@@ -1,65 +1,83 @@
-
+<p-toast [style]="{marginTop: '80px'}"></p-toast>
 
 <div class="p-grid">
-    <div class="p-col-8">
+    <div class="p-col-12">
         <div class="p-grid">
-            <div class="p-col-6">
+            <div class="p-col-4">
                 <div class="card mt-4">
                     <div class="card-body">
-                        <h6>Total Pending Payments</h6>
-                        <!-- <div *ngIf="loading" class="spinner-border spinner-border-sm"></div>
-                
-                        <div *ngIf="users">
-                           {{users | json}}
-                           {{users.first_name}}
-                            <li *ngFor="let user of users">{{user.first_name}} {{user.last_name}}</li>
-                        </div> -->
+                        
+                        <!-- <div *ngIf="loading" class="spinner-border spinner-border-sm"></div> -->
+                        <p-toolbar>
+                        <ng-template pTemplate="left">
+                            <h6>Total Pending Payments</h6>
+                        </ng-template>
+                        <ng-template pTemplate="right">
+                            <button pButton icon="pi pi-exclamation-triangle" class="p-button-raised p-button-outlined btn-custom-button btn-sm" (click)="editProduct(product)"></button>
+                        </ng-template>
+                        </p-toolbar>    
+                        
                     </div>
                 </div> 
             </div>
-            <div class="p-col-6">
+            <div class="p-col-4">
                 <div class="card mt-4">
                     <div class="card-body">
-                        <h6>Total Quotation Request</h6>
-                        <!-- <div *ngIf="loading" class="spinner-border spinner-border-sm"></div>
-                
-                        <div *ngIf="users">
-                           {{users | json}}
-                           {{users.first_name}}
-                            <li *ngFor="let user of users">{{user.first_name}} {{user.last_name}}</li>
-                        </div> -->
+                        <p-toolbar>
+                            <ng-template pTemplate="left">
+                                <h6>Total Quotation Payments</h6>
+                            </ng-template>
+                            
+                            <ng-template pTemplate="right">
+                                <button pButton icon="pi pi-eye" class="p-button-raised p-button-outlined btn-custom-button btn-sm" (click)="editProduct(product)"></button>
+                            </ng-template>
+                        </p-toolbar> 
                     </div>
                 </div> 
             </div>
-            <div class="p-col-12">
+            <div class="p-col-4">
                 <div class="card mt-4">
-                    <h4 class="card-header">Monthly Sales Repor</h4>
                     <div class="card-body">
-                        <h6>January 1 to Jan 31 2025</h6>
-                        <!-- <div *ngIf="loading" class="spinner-border spinner-border-sm"></div>
-                
-                        <div *ngIf="users">
-                           {{users | json}}
-                           {{users.first_name}}
-                            <li *ngFor="let user of users">{{user.first_name}} {{user.last_name}}</li>
-                        </div> -->
+                        <p-toolbar>
+                            <ng-template pTemplate="left">
+                                <h6>Out Of Stock</h6>
+                            </ng-template>
+                            
+                            <ng-template pTemplate="right">
+                                <button pButton icon="pi pi-eye" class="p-button-raised p-button-outlined btn-custom-button btn-sm" (click)="editProduct(product)"></button>
+                            </ng-template>
+                        </p-toolbar> 
                     </div>
                 </div> 
             </div>
         </div>
     </div>
-    <div class="p-col-4">
+    <!-- <div class="p-col-4">
         <div class="card mt-4">
             
             <div class="card-body">
                 <h6>Out Of Stuck</h6>
-                <!-- <div *ngIf="loading" class="spinner-border spinner-border-sm"></div>
+                <div *ngIf="loading" class="spinner-border spinner-border-sm"></div>
                 
-                        <div *ngIf="users">
-                           {{users | json}}
-                           {{users.first_name}}
-                            <li *ngFor="let user of users">{{user.first_name}} {{user.last_name}}</li>
-                        </div> -->
+                <div *ngIf="dataSample">
+                    <p-chart type="bar" [data]="dataSample"></p-chart>
+                </div> 
+            </div>
+        </div> 
+    </div> -->
+</div>
+
+<div class="p-grid">
+    <div class="p-col-12">
+        <div class="card mt-4">
+            <h4 class="card-header">Monthly Sales Report</h4>
+            <div class="card-body">
+                <h6>January to July 2025</h6>
+                <!-- <div *ngIf="loading" class="spinner-border spinner-border-sm"></div> -->
+        
+                <div *ngIf="data">
+                    <p-chart type="line" [data]="data" (onDataSelect)="selectData($event)"></p-chart>
+                </div>
             </div>
         </div> 
     </div>
