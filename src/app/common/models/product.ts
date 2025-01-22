@@ -15,6 +15,7 @@ export class Product {
     category: number;
     supplier: number;
     units_of_measure: number;
+    product_code: string;
   
     constructor(init?: Partial<Product>) {
       Object.assign(this, init);

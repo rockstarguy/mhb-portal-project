@@ -80,3 +80,22 @@
   display: flex;
   gap: 10px;
 }
+
+p {
+  margin: 0px;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #print-section, #print-section * {
+    visibility: visible;
+  }
+  #print-section {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+}

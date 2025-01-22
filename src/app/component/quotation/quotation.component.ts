@@ -1,9 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
 import { first } from 'rxjs/operators';
 import { FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 import { QuotationService, Quotation } from '../../common/services/quotation.service';
 import { QuotationItem, QuotationRequest } from 'src/app/common/models/quotation';
 import { Product } from 'src/app/common/models/product';
+import { Customer } from '../../common/models/customer';
 
 
 interface PaginatedResponse<T> {
@@ -20,6 +21,14 @@ interface PaginatedResponse<T> {
 })
 export class QuotationComponent implements OnInit {
 
+  @ViewChild('printSection', { static: false }) printSection: ElementRef;
+  todayDate = new Date().toLocaleDateString();
+  data = [
+    { name: 'Laptop', price: 1200 },
+    { name: 'Mouse', price: 25 },
+    { name: 'Keyboard', price: 50 }
+  ];
+
   quotationForm: FormGroup;
   quotations: QuotationRequest[] = []; // To store quotation requests with their items
   loading: boolean = false; 
@@ -30,6 +39,9 @@ export class QuotationComponent implements OnInit {
   productListDialog: boolean = false;
   orderTotalAmount: number = 0;
 
+  customers: Customer[] = [];
+  salesQuotation: QuotationRequest[] = [];
+  
   constructor(
     private fb: FormBuilder, 
     private quotationService: QuotationService
@@ -122,10 +134,25 @@ export class QuotationComponent implements OnInit {
     }
   }
 
-  showProductListDialog(items: QuotationItem[], totalAmount: number) {
-    console.log('Items:', items);
+  showProductListDialog(items: QuotationItem[], client: Customer[], totalAmount: number, salesQuotation: QuotationRequest[]) {
+    console.log('items:', items, Array.isArray(items));
+    console.log('salesQuotation:', salesQuotation);
+  
+
+    // if (!Array.isArray(items)) {
+    //   console.error('items is not an array', items);
+    //   return;
+    // }
+  
+    // if (!Array.isArray(customer)) {
+    //   console.error('customer is not an array', customer);
+    //   return;
+    // }
+
     this.productOrderList = items;
     this.orderTotalAmount = totalAmount;
+    this.salesQuotation = salesQuotation;
+    this.customers = client;
     this.productListDialog = true;
   }
   hideProductListDialogg() {
@@ -133,6 +160,27 @@ export class QuotationComponent implements OnInit {
     this.productListDialog = false;
   }
 
+  printPage() {
+    const printContent = this.printSection.nativeElement.innerHTML;
+    const printWindow = window.open('', '_blank');
+    printWindow.document.open();
+    printWindow.document.write(`
+      <html>
+        <head>
+          <title>Print</title>
+          <style>
+            body { font-family: Arial, sans-serif; font-size: 8px; }
+            table { width: 100%; border-collapse: collapse; }
+            th, td { border: 1px solid black; padding: 10px; text-align: left; }
+          </style>
+        </head>
+        <body onload="window.print(); window.close();">
+          ${printContent}
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
+  }
 
-
+  
 }
