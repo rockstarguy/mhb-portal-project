@@ -19,7 +19,7 @@ export class AppComponent implements OnInit {
   items: MenuItem[];
 
   ngOnInit() {
-
+    console.log("user details:", this.user);
     this.items = [
       {
         label: 'Dashboard',

@@ -2,16 +2,16 @@ import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 
 import { HelloworldComponent } from './helloworld/helloworld.component';
-import { HomeComponent } from './component/home/home.component';
-import { LoginComponent } from './component/login/login.component';
-import { ProductComponent } from './component/product/product.component';
+import { HomeComponent } from './admin/home/home.component';
+import { LoginComponent } from './admin/login/login.component';
+import { ProductComponent } from './admin/product/product.component';
 
 import { AuthGuard } from './common/helpers/auth.guard';
-import { LowStockInventoryComponent } from './component/low-stock-inventory/low-stock-inventory.component';
-import { QuotationComponent } from './component/quotation/quotation.component';
-import { PaymentComponent } from './component/payment/payment.component';
-import { CustomerComponent } from './component/customer/customer.component';
-import { SalesReportComponent } from './component/sales-report/sales-report.component';
+import { LowStockInventoryComponent } from './admin/low-stock-inventory/low-stock-inventory.component';
+import { QuotationComponent } from './admin/quotation/quotation.component';
+import { PaymentComponent } from './admin/payment/payment.component';
+import { CustomerComponent } from './admin/customer/customer.component';
+import { SalesReportComponent } from './admin/sales-report/sales-report.component';
 
 const routes: Routes = [
   // { path: 'hello', component: HelloworldComponent }

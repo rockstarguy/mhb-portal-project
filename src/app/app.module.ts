@@ -12,15 +12,15 @@ import { AppComponent } from './app.component';
 import { BasicAuthInterceptor } from './common/helpers/basic-auth.interceptor';
 import { ErrorInterceptor } from './common/helpers/error.interceptor';
 import { HelloworldComponent } from './helloworld/helloworld.component';
-import { HomeComponent } from './component/home/home.component';
-import { LoginComponent } from './component/login/login.component';
+import { HomeComponent } from './admin/home/home.component';
+import { LoginComponent } from './admin/login/login.component';
 
 
 // Import the PrimeNG modules
 // import { AccordionModule } from 'primeng/accordion';
 // import { PanelModule } from 'primeng/panel';
 import { ButtonModule } from 'primeng/button';
-import { ProductComponent } from './component/product/product.component';
+import { ProductComponent } from './admin/product/product.component';
 import { TableModule } from 'primeng/table';
 // import { RadioButtonModule } from 'primeng/radioButton';
 import { ToolbarModule } from 'primeng/toolbar';
@@ -37,11 +37,11 @@ import {PanelModule} from 'primeng/panel';
 import {OrderListModule} from 'primeng/orderlist';
 import {CardModule} from 'primeng/card';
 
-import { LowStockInventoryComponent } from './component/low-stock-inventory/low-stock-inventory.component';
-import { QuotationComponent } from './component/quotation/quotation.component';
-import { PaymentComponent } from './component/payment/payment.component';
-import { CustomerComponent } from './component/customer/customer.component';
-import { SalesReportComponent } from './component/sales-report/sales-report.component';
+import { LowStockInventoryComponent } from './admin/low-stock-inventory/low-stock-inventory.component';
+import { QuotationComponent } from './admin/quotation/quotation.component';
+import { PaymentComponent } from './admin/payment/payment.component';
+import { CustomerComponent } from './admin/customer/customer.component';
+import { SalesReportComponent } from './admin/sales-report/sales-report.component';
 
 import { ChartModule } from 'primeng/chart';
 import { ToastModule } from 'primeng/toast';
