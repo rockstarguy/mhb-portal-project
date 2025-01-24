@@ -5,6 +5,8 @@ import { QuotationService, Quotation } from '../../common/services/quotation.ser
 import { QuotationItem, QuotationRequest } from 'src/app/common/models/quotation';
 import { Product } from 'src/app/common/models/product';
 import { Customer } from '../../common/models/customer';
+import { PaymentNotesService } from '../../common/services/payment-notes.service';
+import { PaymentNotes } from 'src/app/common/models/payment-notes';
 
 
 interface PaginatedResponse<T> {
@@ -42,9 +44,17 @@ export class QuotationComponent implements OnInit {
   customers: Customer[] = [];
   salesQuotation: QuotationRequest[] = [];
   
+
+  notes: PaymentNotes[] = [];
+  newNote: PaymentNotes = { payment: 1, message: '' }; 
+  notesDialog: boolean = false;
+
+  quotation_request: number;
+
   constructor(
     private fb: FormBuilder, 
-    private quotationService: QuotationService
+    private quotationService: QuotationService,
+    private paymentNotesService: PaymentNotesService
   ) {
     this.quotationForm = this.fb.group({
       customerId: [null, Validators.required],
@@ -136,7 +146,7 @@ export class QuotationComponent implements OnInit {
 
   showProductListDialog(items: QuotationItem[], client: Customer[], totalAmount: number, salesQuotation: QuotationRequest[]) {
     console.log('items:', items, Array.isArray(items));
-    console.log('salesQuotation:', salesQuotation);
+    console.log('salesQuotation:', items[0].quotation_request);
   
 
     // if (!Array.isArray(items)) {
@@ -148,7 +158,7 @@ export class QuotationComponent implements OnInit {
     //   console.error('customer is not an array', customer);
     //   return;
     // }
-
+    this.quotation_request = items[0].quotation_request;
     this.productOrderList = items;
     this.orderTotalAmount = totalAmount;
     this.salesQuotation = salesQuotation;
@@ -182,5 +192,40 @@ export class QuotationComponent implements OnInit {
     printWindow.document.close();
   }
 
+
+  showNotesDialog(paymentId: number) {
+    this.getNotes();
+    this.productListDialog = false;
+    this.notesDialog = true;
+    this.paymentNotesService.getNotesByPayment(paymentId).subscribe((data) => {
+      console.log("data", data);
+      this.notes = data;
+
+    });
+
+    
+  }
+
+  hideNotesDialog() {
+    this.notesDialog = false;
+    this.productListDialog = true;
+  }
+
+  getNotes(): void {
+    this.paymentNotesService.getNotes().subscribe((data) => {
+      console.log("Get all notes", data)
+      this.notes = data;
+    });
+  }
   
+
+  addNote(): void {
+    if (!this.newNote.message.trim()) return;
+
+    this.paymentNotesService.createNote(this.newNote).subscribe((note) => {
+      this.notes.unshift(note);  // Add new note to top
+      this.newNote.message = '';  // Reset input field
+    });
+  }
+
 }
