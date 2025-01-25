@@ -30,11 +30,15 @@
         </a>
     </ng-template>
     <ng-template pTemplate="end">
-        <div class="flex items-center gap-2"> 
-            <button pButton type="button" icon="pi pi-power-off" (click)="logout()"></button>
-            <i class="fa-solid fa-user"></i>
+        <div class="flex items-center gap-2 text-center"> 
+            <span class="text-sm font-medium">You're logged in as <strong>{{ this.user.groups }}</strong> &nbsp;</span>
+            <button pButton type="button" icon="pi pi-power-off" class="p-button-danger" (click)="logout()"></button>
+            <i class="fa-solid fa-user text-lg"></i>
         </div>
     </ng-template>
+    
+    
+    
 </p-menubar>
 
 

@@ -12,6 +12,7 @@ import { QuotationComponent } from './admin/quotation/quotation.component';
 import { PaymentComponent } from './admin/payment/payment.component';
 import { CustomerComponent } from './admin/customer/customer.component';
 import { SalesReportComponent } from './admin/sales-report/sales-report.component';
+import { CustomerHomeComponent } from './customer/customer-home/customer-home.component';
 
 const routes: Routes = [
   // { path: 'hello', component: HelloworldComponent }
@@ -23,6 +24,10 @@ const routes: Routes = [
   { path: 'quotations/payments', component: PaymentComponent, canActivate: [AuthGuard] },
   { path: 'customers/accounts', component: CustomerComponent, canActivate: [AuthGuard] },
   { path: 'reports/sales', component: SalesReportComponent, canActivate: [AuthGuard] },
+
+  // Customer routes
+  
+  { path: 'customer/home', component: CustomerHomeComponent, canActivate: [AuthGuard] },
 
   // otherwise redirect to home
   { path: '**', redirectTo: '' }

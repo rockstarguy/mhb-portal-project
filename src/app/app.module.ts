@@ -46,6 +46,7 @@ import { SalesReportComponent } from './admin/sales-report/sales-report.componen
 import { ChartModule } from 'primeng/chart';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
+import { CustomerHomeComponent } from './customer/customer-home/customer-home.component';
 
 @NgModule({
   imports: [
@@ -84,7 +85,8 @@ import { MessageService } from 'primeng/api';
     QuotationComponent,
     PaymentComponent,
     CustomerComponent,
-    SalesReportComponent
+    SalesReportComponent,
+    CustomerHomeComponent
   ],
 
   providers: [
