@@ -13,6 +13,8 @@ import { PaymentComponent } from './admin/payment/payment.component';
 import { CustomerComponent } from './admin/customer/customer.component';
 import { SalesReportComponent } from './admin/sales-report/sales-report.component';
 import { CustomerHomeComponent } from './customer/customer-home/customer-home.component';
+import { CustomerOrderComponent } from './customer/customer-order/customer-order.component';
+import { CustomerSettingComponent } from './customer/customer-setting/customer-setting.component';
 
 const routes: Routes = [
   // { path: 'hello', component: HelloworldComponent }
@@ -28,6 +30,8 @@ const routes: Routes = [
   // Customer routes
   
   { path: 'customer/home', component: CustomerHomeComponent, canActivate: [AuthGuard] },
+  { path: 'customer/orders', component: CustomerOrderComponent, canActivate: [AuthGuard] },
+  { path: 'customer/settings', component: CustomerSettingComponent, canActivate: [AuthGuard] },
 
   // otherwise redirect to home
   { path: '**', redirectTo: '' }

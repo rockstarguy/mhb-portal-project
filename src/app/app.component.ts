@@ -101,6 +101,11 @@ export class AppComponent implements OnInit {
           ]
         },
         {
+          label: 'Quotation Requests', 
+          icon: 'pi pi-fw pi-users', 
+          routerLink: '/quotations/requests'
+        },
+        {
           label: 'Settings',
           icon: 'pi pi-fw pi-cog',
           routerLink: '/settings'
@@ -110,8 +115,8 @@ export class AppComponent implements OnInit {
       this.items = [
         { label: 'Quotation Requests', icon: 'pi pi-fw pi-home', routerLink: '/customer/home' },
         // { label: 'Quotation Requests', icon: 'pi pi-fw pi-users', routerLink: '/customer/quotations-requests' },
-        { label: 'My Order', icon: 'pi pi-fw pi-money-bill', routerLink: '/customer/my-order' },
-        { label: 'Settings', icon: 'pi pi-fw pi-users', routerLink: '/settings' }
+        { label: 'My Order', icon: 'pi pi-fw pi-money-bill', routerLink: '/customer/orders' },
+        { label: 'Settings', icon: 'pi pi-fw pi-users', routerLink: '/customer/settings' }
       ];
     }
   }

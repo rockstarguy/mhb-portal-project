@@ -1,1 +1,41 @@
-<p>customer-home works!</p>
+<div class="card" style="margin-top: 35px;">
+  
+    <p-toolbar>
+    <!-- Search Bar -->
+    <div class="p-inputgroup">
+        <input pInputText type="text" [(ngModel)]="searchQuery" class="p-mr-2" placeholder="Search by Product Code">
+        <button pButton label="Search" icon="pi pi-search" (click)="searchProducts()"></button>
+      </div>
+    </p-toolbar>
+
+
+  
+    <p-table [value]="products" [lazy]="true" [paginator]="true" [rows]="pageSize"
+             [totalRecords]="totalRecords" (onLazyLoad)="onPageChange($event)">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Product Code</th>
+          <th>Name</th>
+          <th>Supplier</th>
+          <th>Category</th>
+          <th>Unit Of Measure</th>
+          <th>Action</th>
+        </tr>
+      </ng-template>
+      
+      <ng-template pTemplate="body" let-product>
+        <tr>
+          <td>{{ product.product_code }}</td>
+          <td>{{ product.name }}</td>
+          <td>{{ product.supplier_name }}</td>
+          <td>{{ product.category_name }}</td>
+          <td>{{ product.unit_of_measure_name }}</td>
+          <td>
+            <button pButton type="button" label="Add to Order" icon="pi pi-shopping-cart"
+                    (click)="addToOrder(product)" class="p-button-success"></button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  
