@@ -1,0 +1,7 @@
+.custom-textarea {
+    width: 100%;  /* Ensures full width inside the form */
+    min-height: 120px;  /* Set minimum height */
+    max-height: 250px;  /* Prevents excessive expansion */
+    overflow-y: auto;  /* Enables scrolling if content exceeds max height */
+    resize: vertical;  /* Allows manual resizing by the user */
+}

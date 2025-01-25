@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { QuotationRequest } from '../models/quotation';
-import { environment } from 'src/environments/environment';
+import { environment } from '../../../environments/environment';
 
 interface PaginatedResponse<T> {
   count: number;
@@ -43,8 +43,8 @@ export class QuotationService {
   }
 
   /// Get quotation
-  getQuotation(): Observable<Quotation> {
-    return this.http.get<Quotation>(`${environment.apiUrl}/quotation-requests/`);
+  getQuotation(id: number) {
+    return this.http.get<QuotationRequest[]>(`${environment.apiUrl}/quotation-requests/${id}/`);
   }
 
   saveQuotation(quotation: Quotation): Observable<any> {

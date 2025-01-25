@@ -166,7 +166,7 @@ export class QuotationComponent implements OnInit {
     this.productListDialog = true;
   }
   hideProductListDialogg() {
-    this.orderTotalAmount = null;
+    this.orderTotalAmount = 0;
     this.productListDialog = false;
   }
 

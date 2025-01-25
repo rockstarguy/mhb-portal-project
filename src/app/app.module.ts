@@ -46,6 +46,8 @@ import { SalesReportComponent } from './admin/sales-report/sales-report.componen
 import { ChartModule } from 'primeng/chart';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
+import {DropdownModule} from 'primeng/dropdown';
+
 import { CustomerHomeComponent } from './customer/customer-home/customer-home.component';
 import { CustomerOrderComponent } from './customer/customer-order/customer-order.component';
 import { CustomerSettingComponent } from './customer/customer-setting/customer-setting.component';
@@ -75,6 +77,7 @@ import { CustomerSettingComponent } from './customer/customer-setting/customer-s
     CardModule,
     ChartModule,
     ToastModule,
+    DropdownModule,
     OrderListModule
   ],
   declarations: [
