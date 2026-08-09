@@ -28,7 +28,7 @@ export class CustomerHomeComponent implements OnInit {
 
   hideRequestForm: boolean = false;
   isProductHidden: boolean = false;
-  quotationRequestRes: QuotationRequest[] = [];
+  quotationRequestRes: QuotationRequest | any = null;
 
   constructor(
     private customerProductService: CustomerProductService,
@@ -73,7 +73,7 @@ export class CustomerHomeComponent implements OnInit {
     this.quotationForm = this.fb.group({
       payment_terms: ['', Validators.required],
       valid_until: [validUntilDate.toISOString().split('T')[0], Validators.required], // Set default value
-      customer_id: this.user.user.id,
+      customer_id: this.user.customer_id,
       remarks: ['']
     });
   }

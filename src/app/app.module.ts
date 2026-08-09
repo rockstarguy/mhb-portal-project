@@ -9,7 +9,6 @@ import { AppRoutingModule } from './app-routing.module';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 
 import { AppComponent } from './app.component';
-import { BasicAuthInterceptor } from './common/helpers/basic-auth.interceptor';
 import { ErrorInterceptor } from './common/helpers/error.interceptor';
 import { HelloworldComponent } from './helloworld/helloworld.component';
 import { HomeComponent } from './admin/home/home.component';
@@ -98,7 +97,6 @@ import { CustomerSettingComponent } from './customer/customer-setting/customer-s
 
   providers: [
     MessageService,
-    { provide: HTTP_INTERCEPTORS, useClass: BasicAuthInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true }
   ],
   bootstrap: [AppComponent]
