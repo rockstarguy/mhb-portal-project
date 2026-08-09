@@ -1,99 +1,64 @@
 import { Component, OnInit } from '@angular/core';
-import { first } from 'rxjs/operators';
 import { Product } from 'src/app/common/models/product';
 import { LowStockInventoryService } from 'src/app/common/services/low-stock-inventory.service';
+import { ToastService } from '../../common/components/toast/toast.service';
 
 @Component({
   selector: 'app-low-stock-inventory',
-  templateUrl: './low-stock-inventory.component.html',
-  styleUrls: ['./low-stock-inventory.component.css']
+  templateUrl: './low-stock-inventory.component.html'
 })
 export class LowStockInventoryComponent implements OnInit {
 
-  products: Product[] = []; 
-  cols: any[];
-  successMessage = '';
-  errorMessage = '';
-  currentPage = 0;
-  loading: boolean = false; 
+  products: Product[] = [];
+  totalRecords = 0;
+  page = 1;
+  pageSize = 10;
+  loading = false;
 
-  constructor( private lowStockInventoryService: LowStockInventoryService) { }
+  constructor(private lowStockInventoryService: LowStockInventoryService, private toast: ToastService) { }
 
   ngOnInit(): void {
-    this.loading = true;
-    this.loadProducts();
-
-    this.cols = [
-      { field: 'name', header: 'Name' },
-      { field: 'stock_quantity', header: 'Quantity' },
-      { field: 'opex_price', header: 'Opex Price' },
-      { field: 'regular_price', header: 'Regular Price' },
-      { field: 'item_type', header: 'Item Type' },
-      { field: 'item_tax_type', header: 'Tax Type' },
-      { field: 'item_status', header: 'Status' },
-    ];
-
+    this.loadProducts(1);
   }
 
-  // loadAllProductList() {
-  //   console.log("loadAllProductList");
-  //   this.lowStockInventoryService.getLowStockProducts().pipe(first()).subscribe((response: any) => {
-      
-
-  //     if (response && response.results) {
-  //       this.products = response.results;
-  //     } else {
-  //       this.products = [];
-  //     }
-
-  //     console.log("Display product:", this.products);
-  //   });
-  // }
-
-  // Load products from the API
-  loadProducts(): void {
-    
-    this.lowStockInventoryService.getProducts(this.currentPage).subscribe(
-      (data) => {
+  loadProducts(page: number): void {
+    this.loading = true;
+    this.page = page;
+    this.lowStockInventoryService.getProducts(page).subscribe({
+      next: (data) => {
         this.products = data.results;
-        this.successMessage = 'Products loaded successfully!';
-        console.log("loadProducts", this.products);
+        this.totalRecords = data.count || 0;
         this.loading = false;
       },
-      (error) => {
+      error: () => {
         this.loading = false;
-        this.errorMessage = 'Failed to load products.';
+        this.toast.add({ severity: 'error', summary: 'Failed to load products' });
       }
-    );
+    });
   }
 
-  // Pagination handling
-  loadPage(page: number): void {
-    this.currentPage = page;
-    this.loadProducts();
+  onPageChange(page: number): void {
+    this.loadProducts(page);
   }
 
-  // Edit a product
   editProduct(product: any): void {
-    alert(`Edit product: ${product.name}`);
+    this.toast.add({ severity: 'info', summary: `Edit ${product.name} from the Products page` });
   }
 
-  // Delete a product
-  deleteProduct(productId: number): void {
-    this.loading = true;
-    if (confirm('Are you sure you want to delete this product?')) {
-      this.lowStockInventoryService.deleteProduct(productId).subscribe(
-        () => {
-          this.successMessage = 'Product deleted successfully!';
-          this.loadProducts(); // Reload the product list
-        },
-        (error) => {
-          this.loading = false;
-          this.errorMessage = 'Failed to delete the product.';
-        }
-      );
-    }
+  deleteProduct(product: any): void {
+    if (!confirm(`Delete ${product.name}? This cannot be undone.`)) { return; }
 
+    this.loading = true;
+    this.lowStockInventoryService.deleteProduct(product.id).subscribe({
+      next: () => {
+        this.toast.add({ severity: 'success', summary: 'Product deleted' });
+        this.loadProducts(this.page);
+      },
+      error: () => {
+        this.loading = false;
+        this.toast.add({ severity: 'error', summary: 'Failed to delete the product' });
+      }
+    });
   }
 
 }

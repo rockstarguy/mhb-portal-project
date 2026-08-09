@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 
-import { HelloworldComponent } from './helloworld/helloworld.component';
 import { HomeComponent } from './admin/home/home.component';
 import { LoginComponent } from './admin/login/login.component';
 import { ProductComponent } from './admin/product/product.component';
@@ -17,7 +16,6 @@ import { CustomerOrderComponent } from './customer/customer-order/customer-order
 import { CustomerSettingComponent } from './customer/customer-setting/customer-setting.component';
 
 const routes: Routes = [
-  // { path: 'hello', component: HelloworldComponent }
   { path: '', component: HomeComponent, canActivate: [AuthGuard] },
   { path: 'login', component: LoginComponent },
   { path: 'products', component: ProductComponent, canActivate: [AuthGuard] },

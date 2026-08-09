@@ -1,87 +1,48 @@
-<p-toast [style]="{marginTop: '80px'}"></p-toast>
-
-<div class="p-grid">
-    <div class="p-col-12">
-        <div class="p-grid">
-            <div class="p-col-4">
-                <div class="card mt-4">
-                    <div class="card-body">
-                        
-                        <!-- <div *ngIf="loading" class="spinner-border spinner-border-sm"></div> -->
-                        <p-toolbar>
-                        <ng-template pTemplate="left">
-                            <h6>Total Pending Payments</h6>
-                        </ng-template>
-                        <ng-template pTemplate="right">
-                            <button pButton icon="pi pi-exclamation-triangle" class="p-button-raised p-button-outlined btn-custom-button btn-sm" (click)="editProduct(product)"></button>
-                        </ng-template>
-                        </p-toolbar>    
-                        
-                    </div>
-                </div> 
-            </div>
-            <div class="p-col-4">
-                <div class="card mt-4">
-                    <div class="card-body">
-                        <p-toolbar>
-                            <ng-template pTemplate="left">
-                                <h6>Total Quotation Payments</h6>
-                            </ng-template>
-                            
-                            <ng-template pTemplate="right">
-                                <button pButton icon="pi pi-eye" class="p-button-raised p-button-outlined btn-custom-button btn-sm" (click)="editProduct(product)"></button>
-                            </ng-template>
-                        </p-toolbar> 
-                    </div>
-                </div> 
-            </div>
-            <div class="p-col-4">
-                <div class="card mt-4">
-                    <div class="card-body">
-                        <p-toolbar>
-                            <ng-template pTemplate="left">
-                                <h6>Out Of Stock</h6>
-                            </ng-template>
-                            
-                            <ng-template pTemplate="right">
-                                <button pButton icon="pi pi-eye" class="p-button-raised p-button-outlined btn-custom-button btn-sm" (click)="editProduct(product)"></button>
-                            </ng-template>
-                        </p-toolbar> 
-                    </div>
-                </div> 
-            </div>
-        </div>
-    </div>
-    <!-- <div class="p-col-4">
-        <div class="card mt-4">
-            
-            <div class="card-body">
-                <h6>Out Of Stuck</h6>
-                <div *ngIf="loading" class="spinner-border spinner-border-sm"></div>
-                
-                <div *ngIf="dataSample">
-                    <p-chart type="bar" [data]="dataSample"></p-chart>
-                </div> 
-            </div>
-        </div> 
-    </div> -->
+<div class="page-header">
+  <div>
+    <h1 class="text-xl">Dashboard</h1>
+    <p class="mt-1 text-sm text-ink-500">A snapshot of pending work across the business.</p>
+  </div>
 </div>
 
-<div class="p-grid">
-    <div class="p-col-12">
-        <div class="card mt-4">
-            <h4 class="card-header">Monthly Sales Report</h4>
-            <div class="card-body">
-                <h6>January to July 2025</h6>
-                <!-- <div *ngIf="loading" class="spinner-border spinner-border-sm"></div> -->
-        
-                <div *ngIf="data">
-                    <p-chart type="line" [data]="data" (onDataSelect)="selectData($event)"></p-chart>
-                </div>
-            </div>
-        </div> 
+<div class="grid grid-cols-1 gap-5 px-6 py-6 sm:grid-cols-2 lg:grid-cols-3">
+  <div class="card p-5">
+    <div class="flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wide text-ink-500">Pending Payments</p>
+        <p class="mt-2 font-display text-3xl text-ink-900">&mdash;</p>
+      </div>
+      <span class="badge-amber">Awaiting</span>
     </div>
+  </div>
+
+  <div class="card p-5">
+    <div class="flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wide text-ink-500">Quotation Requests</p>
+        <p class="mt-2 font-display text-3xl text-ink-900">&mdash;</p>
+      </div>
+      <span class="badge-slate">This month</span>
+    </div>
+  </div>
+
+  <div class="card p-5">
+    <div class="flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wide text-ink-500">Out of Stock</p>
+        <p class="mt-2 font-display text-3xl text-ink-900">&mdash;</p>
+      </div>
+      <span class="badge-rose">Needs attention</span>
+    </div>
+  </div>
 </div>
 
-
-
+<div class="px-6 pb-8">
+  <div class="card p-6">
+    <h2 class="text-base">Monthly Sales Report</h2>
+    <p class="mt-1 text-sm text-ink-500">January &ndash; July 2025</p>
+    <div class="mt-4 h-72">
+      <canvas #salesChart></canvas>
+    </div>
+  </div>
+</div>

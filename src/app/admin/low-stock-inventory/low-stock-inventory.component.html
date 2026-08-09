@@ -1,66 +1,52 @@
-<div class="card" style="margin-top: 35px;">
-    <p-toolbar styleClass="p-mb-4">
-        <ng-template pTemplate="left">
-            <!-- <button pButton pRipple [label]="Delete" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedProducts()" [disabled]="!selectedProducts || !selectedProducts.length"></button> -->
-            <h3>Low Stock Inventory</h3>
-        </ng-template>
+<div class="page-header">
+  <div>
+    <h1 class="text-xl">Low Stock Inventory</h1>
+    <p class="mt-1 text-sm text-ink-500">Products currently below the reorder threshold.</p>
+  </div>
+</div>
 
-        <ng-template pTemplate="right">
-            <!-- <p-fileUpload mode="basic" accept="image/*" [maxFileSize]="1000000" label="Import" chooseLabel="Import" class="p-mr-2 p-d-inline-block"></p-fileUpload>
-            <button pButton pRipple label="Export" icon="pi pi-upload" class="p-button-help"></button> -->
-            <!-- <button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success p-mr-2" (click)="showCreateProductDialog()"></button> -->
-            
-            <span class="p-input-icon-left">
-                <i class="pi pi-search"></i>
-                <input pInputText type="text" (input)="dt.filterGlobal($event.target.value, 'contains')" placeholder="Global Search" />
-            </span>
-        </ng-template>
-    </p-toolbar>
+<div class="px-6 py-6">
+  <div class="card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="ledger-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th class="text-right">Quantity</th>
+            <th class="text-right">Opex Price</th>
+            <th class="text-right">SRP Price</th>
+            <th>Item Type</th>
+            <th>Tax Type</th>
+            <th>Status</th>
+            <th>&nbsp;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="loading">
+            <td colspan="8" class="text-center py-10 text-ink-400"><span class="spinner"></span></td>
+          </tr>
+          <tr *ngIf="!loading && products.length === 0">
+            <td colspan="8"><div class="empty-state"><p class="text-sm">Nothing is running low right now.</p></div></td>
+          </tr>
+          <tr *ngFor="let product of products">
+            <td class="font-medium text-ink-900">{{ product.name }}</td>
+            <td class="ledger-figure" [class.text-rose-600]="product.stock_quantity < 10">{{ product.stock_quantity }}</td>
+            <td class="ledger-figure">{{ product.opex_price }}</td>
+            <td class="ledger-figure">{{ product.srp_price }}</td>
+            <td>{{ product.item_type }}</td>
+            <td>{{ product.item_tax_type }}</td>
+            <td><span class="badge-rose">{{ product.item_status }}</span></td>
+            <td>
+              <div class="flex items-center gap-2">
+                <button type="button" class="btn-secondary !px-3 !py-1.5" (click)="editProduct(product)">Edit</button>
+                <button type="button" class="btn-danger !px-3 !py-1.5" (click)="deleteProduct(product)">Delete</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-    <p-table
-    #dt
-    [value]="products"
-    [paginator]="true"
-    [loading]="loading"
-    [rows]="10"
-    [lazy]="true"
-    [rowHover]="true"
-    dataKey="id"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    [showCurrentPageReport]="true"
-  >
-    <ng-template pTemplate="header" let-columns>
-      <tr>
-        <th *ngFor="let col of cols" [pSortableColumn]="col.field">
-          {{ col.header }}
-        </th>
-        <th>&nbsp;</th>
-      </tr>
-    </ng-template>
-  
-    <ng-template pTemplate="body" let-product>
-      <tr>
-        <td>{{ product.name }}</td>
-        <td [ngClass]="{'text-danger': product.stock_quantity < 10}">{{ product.stock_quantity }}</td>
-        <td>{{ product.opex_price }}</td>
-        <td>{{ product.regular_price }}</td>
-        <td>{{ product.item_type }}</td>
-        <td>{{ product.item_tax_type }}</td>
-        <td>{{ product.item_status }}</td>
-        <td>
-            <!-- <button class="btn btn-primary btn-sm" (click)="editProduct(product)">Edit</button>
-            <button class="btn btn-danger btn-sm" (click)="deleteProduct(product.id)">Delete</button> -->
-            <button pButton icon="pi pi-pencil" class="p-button-primary btn-custom-button btn-sm" (click)="editProduct(product)"></button>
-            <button pButton icon="pi pi-trash" class="p-button-danger btn-custom-button btn-sm" (click)="deleteProduct(product)"></button>
-        </td>
-      </tr>
-    </ng-template>
-  
-    <ng-template pTemplate="summary">
-      <div class="flex items-center justify-between">
-        In total there are {{ totalRecords || 0 }} products.
-      </div>
-    </ng-template>
-  </p-table>
-  
+    <app-pagination [page]="page" [pageSize]="pageSize" [totalRecords]="totalRecords" (pageChange)="onPageChange($event)"></app-pagination>
+  </div>
 </div>

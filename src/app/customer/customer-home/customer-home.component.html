@@ -1,88 +1,85 @@
-<div class="p-card" style="margin-top: 35px;" *ngIf="!hideRequestForm">
-    <p-toolbar>
-        <div class="p-toolbar-group-left">
-            <h3>Create Quotation Request</h3>
-        </div>
-    </p-toolbar>
-
-    
-    <form [formGroup]="quotationForm" (ngSubmit)="submitQuotation()">
-
-        <div class="p-fluid p-formgrid p-grid" style="margin-top: 10px;">
-            <div class="p-col-6">
-                <div class="p-field p-col-12">
-                    <label for="payment_terms">Payment Terms</label>
-                    <!-- <input id="payment_terms" pInputText formControlName="payment_terms" /> -->
-                    <p-dropdown
-                    id="payment_terms"
-                    formControlName="payment_terms"
-                    [options]="paymentOptions"
-                    placeholder="Select Payment Method"
-                    ></p-dropdown>
-                </div>
-                <div class="p-field p-col-12">
-                    <label for="valid_until">Valid Until</label>
-                    <input id="valid_until" pInputText formControlName="valid_until" type="date" disabled/>
-                </div>
-            </div>  
-            <div class="p-col-6">
-                <div class="p-field p-col-12">
-                    <label for="remarks">Remarks</label>
-                    <textarea id="remarks" pInputTextarea formControlName="remarks" class="custom-textarea"></textarea>
-                </div>
-            </div>
-            <div class="p-col-12" style="text-align: right;">
-                <button pButton type="submit" label="Create Quotation Request" class="p-button-lg p-button-primary" [disabled]="quotationForm.invalid"></button>
-            </div>
-        </div>
-    </form>
+<div class="page-header">
+  <div>
+    <h1 class="text-xl">Browse Products</h1>
+    <p class="mt-1 text-sm text-ink-500">Find what you need and request a quotation.</p>
+  </div>
+  <div class="flex items-center gap-3">
+    <input
+      type="text"
+      class="input !w-56"
+      placeholder="Search by name or code&hellip;"
+      [(ngModel)]="searchQuery"
+      (keydown.enter)="searchProducts()"
+    />
+    <button type="button" class="btn-secondary" (click)="searchProducts()">Search</button>
+    <button type="button" class="btn-primary" (click)="openRequestForm()">Request Quotation</button>
+  </div>
 </div>
 
-<div class="card" style="margin-top: 35px;" *ngIf="isProductHidden">
-  
-    <p-toolbar>
-    <!-- Search Bar -->
-    <div class="p-inputgroup">
-        <input pInputText type="text" [(ngModel)]="searchQuery" class="p-mr-2" placeholder="Search by Product Code">
-        <button pButton label="Search" icon="pi pi-search" (click)="searchProducts()"></button>
-      </div>
-    </p-toolbar>
-
-    <div class="p-card-body" >
-        <div class="p-grid" *ngIf="salesQuotation" style="margin: 4px 3px 15px 3px;">
-          <div class="p-col-12 p-md-6 p-lg-3" style="border: 1px solid #e9e9e9;"><p><strong>Payment Terms:</strong></p>{{ salesQuotation.payment_terms }}</div>
-          <div class="p-col-12 p-md-6 p-lg-3" style="border: 1px solid #e9e9e9;"><p><strong>Total Amount:</strong></p>{{ salesQuotation.total_amount | currency:'PHP' }}</div>
-          <div class="p-col-12 p-md-6 p-lg-3" style="border: 1px solid #e9e9e9;"><p><strong>Status:</strong></p>{{ salesQuotation.status }}</div>
-          <div class="p-col-12 p-md-6 p-lg-3" style="border: 1px solid #e9e9e9;"><p><strong>Valid Until:</strong></p>{{ salesQuotation.valid_until }}</div>
-        </div>
+<div class="px-6 py-6">
+  <div class="card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="ledger-table">
+        <thead>
+          <tr>
+            <th>Product Code</th>
+            <th>Name</th>
+            <th>Supplier</th>
+            <th>Category</th>
+            <th>Unit of Measure</th>
+            <th>&nbsp;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="loading">
+            <td colspan="6" class="text-center py-10 text-ink-400"><span class="spinner"></span></td>
+          </tr>
+          <tr *ngIf="!loading && products.length === 0">
+            <td colspan="6"><div class="empty-state"><p class="text-sm">No products match your search.</p></div></td>
+          </tr>
+          <tr *ngFor="let product of products">
+            <td>{{ product.product_code }}</td>
+            <td class="font-medium text-ink-900">{{ product.name }}</td>
+            <td>{{ product.supplier_name }}</td>
+            <td>{{ product.category_name }}</td>
+            <td>{{ product.unit_of_measure_name }}</td>
+            <td>
+              <button type="button" class="btn-secondary !px-3 !py-1.5" (click)="addToOrder(product)">Add to Order</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-  
-    <p-table [value]="products" [lazy]="true" [paginator]="true" [rows]="pageSize"
-             [totalRecords]="totalRecords" (onLazyLoad)="onPageChange($event)">
-      <ng-template pTemplate="header">
-        <tr>
-          <th>Product Code</th>
-          <th>Name</th>
-          <th>Supplier</th>
-          <th>Category</th>
-          <th>Unit Of Measure</th>
-          <th>Action</th>
-        </tr>
-      </ng-template>
-      
-      <ng-template pTemplate="body" let-product>
-        <tr>
-          <td>{{ product.product_code }}</td>
-          <td>{{ product.name }}</td>
-          <td>{{ product.supplier_name }}</td>
-          <td>{{ product.category_name }}</td>
-          <td>{{ product.unit_of_measure_name }}</td>
-          <td>
-            <button pButton type="button" label="Add to Order" icon="pi pi-shopping-cart"
-                    (click)="addToOrder(product)" class="p-button-success"></button>
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
+
+    <app-pagination [page]="currentPage" [pageSize]="pageSize" [totalRecords]="totalRecords" (pageChange)="onPageChange($event)"></app-pagination>
   </div>
-  
+</div>
+
+<app-modal [(visible)]="showRequestForm" title="Request a Quotation" maxWidth="36rem" (visibleChange)="!$event && closeRequestForm()">
+  <form [formGroup]="quotationForm" class="space-y-4">
+    <div>
+      <label class="label" for="payment_terms">Payment Terms</label>
+      <select id="payment_terms" class="input" formControlName="payment_terms">
+        <option value="" disabled selected>Select payment method</option>
+        <option *ngFor="let option of paymentOptions" [value]="option">{{ option }}</option>
+      </select>
+      <p *ngIf="quotationForm.get('payment_terms')?.invalid && quotationForm.get('payment_terms')?.touched" class="mt-1 text-xs text-rose-600">Payment terms are required.</p>
+    </div>
+    <div>
+      <label class="label" for="valid_until">Valid Until</label>
+      <input id="valid_until" class="input" formControlName="valid_until" type="date" disabled />
+    </div>
+    <div>
+      <label class="label" for="remarks">Remarks</label>
+      <textarea id="remarks" class="input" rows="3" formControlName="remarks" placeholder="Anything we should know?"></textarea>
+    </div>
+  </form>
+
+  <div modal-footer class="flex items-center gap-3">
+    <button type="button" class="btn-secondary" (click)="closeRequestForm()">Cancel</button>
+    <button type="button" class="btn-primary" [disabled]="quotationForm.invalid || submittingQuotation" (click)="submitQuotation()">
+      <span *ngIf="submittingQuotation" class="spinner"></span>
+      Create Quotation Request
+    </button>
+  </div>
+</app-modal>

@@ -1,8 +1,0 @@
-.btn-custom-button {
-    height: 40px; /* Adjust as needed */
-    width: 40px;  /* Keep it square if it's an icon button */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-}

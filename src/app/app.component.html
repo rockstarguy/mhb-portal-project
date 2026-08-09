@@ -1,50 +1,77 @@
+<ng-container *ngIf="user; else guestOutlet">
+  <div class="flex min-h-screen bg-ivory-100">
+    <!-- Sidebar -->
+    <aside class="hidden w-64 shrink-0 flex-col bg-ink-950 text-ivory-100 lg:flex">
+      <div class="flex items-center gap-2 px-6 py-6">
+        <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+        <span class="font-display text-base text-ivory-50">MediHub</span>
+      </div>
 
-<!-- <nav class="navbar navbar-expand navbar-dark bg-dark px-3" *ngIf="user">
-    <div class="navbar-nav">
-        <a class="nav-item nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
-        <a class="nav-item nav-link" routerLink="/product" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Product</a>
-        <button class="btn btn-link nav-item nav-link" (click)="logout()">Logout</button>
-    </div>
-</nav> -->
+      <nav class="flex-1 overflow-y-auto px-3 pb-6">
+        <ng-container *ngFor="let item of items">
+          <a
+            *ngIf="!item.children"
+            [routerLink]="item.routerLink"
+            routerLinkActive="bg-ink-800 text-ivory-50"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="mb-1 flex items-center gap-3 rounded-md px-3 py-2 text-sm text-ink-300 hover:bg-ink-800 hover:text-ivory-50"
+          >
+            <span class="h-4 w-4 shrink-0" [ngSwitch]="item.icon">
+              <svg *ngSwitchCase="'home'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M9.293 2.293a1 1 0 011.414 0l7 7A1 1 0 0117 11h-1v6a1 1 0 01-1 1h-3a1 1 0 01-1-1v-3H9v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-6H3a1 1 0 01-.707-1.707l7-7z" /></svg>
+              <svg *ngSwitchCase="'money'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a6 6 0 00-6 6c0 2.5 1.5 4 3 5.5V15a1 1 0 001 1h4a1 1 0 001-1v-1.5c1.5-1.5 3-3 3-5.5a6 6 0 00-6-6zM8 16h4v1a1 1 0 01-1 1H9a1 1 0 01-1-1v-1z" /></svg>
+              <svg *ngSwitchCase="'cog'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567l-.091.549a.798.798 0 01-.517.608 7.45 7.45 0 00-.478.198.798.798 0 01-.796-.064l-.453-.324a1.875 1.875 0 00-2.416.2l-.243.243a1.875 1.875 0 00-.2 2.416l.324.453a.798.798 0 01.064.796 7.448 7.448 0 00-.198.478.798.798 0 01-.608.517l-.549.091A1.875 1.875 0 002.25 11.078v.344c0 .917.663 1.699 1.567 1.85l.549.091c.281.047.518.238.608.517.06.164.127.325.198.478a.798.798 0 01-.064.796l-.324.453a1.875 1.875 0 00.2 2.416l.243.243c.648.648 1.67.733 2.416.2l.453-.324a.798.798 0 01.796-.064c.153.071.314.137.478.198.28.09.47.327.517.608l.091.549a1.875 1.875 0 001.85 1.567h.344c.917 0 1.699-.663 1.85-1.567l.091-.549a.798.798 0 01.517-.608 7.52 7.52 0 00.478-.198.798.798 0 01.796.064l.453.324a1.875 1.875 0 002.416-.2l.243-.243c.648-.648.733-1.67.2-2.416l-.324-.453a.798.798 0 01-.064-.796c.071-.153.137-.314.198-.478.09-.28.327-.47.608-.517l.549-.091a1.875 1.875 0 001.567-1.85v-.344c0-.917-.663-1.699-1.567-1.85l-.549-.091a.798.798 0 01-.608-.517 7.507 7.507 0 00-.198-.478.798.798 0 01.064-.796l.324-.453a1.875 1.875 0 00-.2-2.416l-.243-.243a1.875 1.875 0 00-2.416-.2l-.453.324a.798.798 0 01-.796.064 7.462 7.462 0 00-.478-.198.798.798 0 01-.517-.608l-.091-.549a1.875 1.875 0 00-1.85-1.567h-.344zM12 15.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5z" clip-rule="evenodd" /></svg>
+            </span>
+            {{ item.label }}
+          </a>
 
-<!-- <p-menubar [model]="items">
-    <input type="text" pInputText placeholder="Search">
-    <button pButton label="Logout" icon="pi pi-power-off"></button>
-</p-menubar> -->
+          <div *ngIf="item.children" class="mb-3">
+            <p class="px-3 pb-1.5 pt-3 text-xs font-semibold uppercase tracking-wide text-ink-500">{{ item.label }}</p>
+            <a
+              *ngFor="let child of item.children"
+              [routerLink]="child.routerLink"
+              routerLinkActive="bg-ink-800 text-ivory-50"
+              [routerLinkActiveOptions]="{ exact: true }"
+              class="mb-0.5 flex items-center gap-3 rounded-md px-3 py-2 text-sm text-ink-300 hover:bg-ink-800 hover:text-ivory-50"
+            >
+              <span class="h-4 w-4 shrink-0" [ngSwitch]="child.icon">
+                <svg *ngSwitchCase="'list'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2 3.75A.75.75 0 012.75 3h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 3.75zM2 8a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 8zm0 4.25a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75a.75.75 0 01-.75-.75z" clip-rule="evenodd" /></svg>
+                <svg *ngSwitchCase="'warning'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" /></svg>
+                <svg *ngSwitchCase="'users'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zM6 8a2 2 0 11-4 0 2 2 0 014 0zM1.49 15.326a.78.78 0 01-.358-.442 3 3 0 014.308-3.516 6.484 6.484 0 00-1.905 3.959c-.023.222-.014.442.025.654a4.97 4.97 0 01-2.07-.655zM16.44 15.98a4.97 4.97 0 002.07-.654.78.78 0 00.357-.442 3 3 0 00-4.308-3.517 6.484 6.484 0 011.907 3.96 2.32 2.32 0 01-.026.654zM18 8a2 2 0 11-4 0 2 2 0 014 0zM5.304 16.19a.844.844 0 01-.277-.71 5 5 0 019.947 0 .843.843 0 01-.277.71A6.975 6.975 0 0110 18a6.974 6.974 0 01-4.696-1.81z" /></svg>
+                <svg *ngSwitchCase="'money'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a6 6 0 00-6 6c0 2.5 1.5 4 3 5.5V15a1 1 0 001 1h4a1 1 0 001-1v-1.5c1.5-1.5 3-3 3-5.5a6 6 0 00-6-6zM8 16h4v1a1 1 0 01-1 1H9a1 1 0 01-1-1v-1z" /></svg>
+                <svg *ngSwitchCase="'id-card'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2.5 4A1.5 1.5 0 001 5.5v9A1.5 1.5 0 002.5 16h15a1.5 1.5 0 001.5-1.5v-9A1.5 1.5 0 0017.5 4h-15zM4 6.25a.75.75 0 01.75-.75h1.5a.75.75 0 01.75.75v1.5a.75.75 0 01-.75.75h-1.5a.75.75 0 01-.75-.75v-1.5zM9 6a.75.75 0 000 1.5h6a.75.75 0 000-1.5H9zm-.75 3.75A.75.75 0 019 9h6a.75.75 0 010 1.5H9a.75.75 0 01-.75-.75zM4 12.75a.75.75 0 01.75-.75h10.5a.75.75 0 010 1.5H4.75a.75.75 0 01-.75-.75z" clip-rule="evenodd" /></svg>
+                <svg *ngSwitchCase="'chart'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M15.5 2A1.5 1.5 0 0014 3.5v13a1.5 1.5 0 001.5 1.5h1a1.5 1.5 0 001.5-1.5v-13A1.5 1.5 0 0016.5 2h-1zM9.5 6A1.5 1.5 0 008 7.5v9A1.5 1.5 0 009.5 18h1a1.5 1.5 0 001.5-1.5v-9A1.5 1.5 0 0010.5 6h-1zM3.5 10A1.5 1.5 0 002 11.5v5A1.5 1.5 0 003.5 18h1A1.5 1.5 0 006 16.5v-5A1.5 1.5 0 004.5 10h-1z" /></svg>
+              </span>
+              {{ child.label }}
+            </a>
+          </div>
+        </ng-container>
+      </nav>
+    </aside>
 
-<p-menubar [model]="items" *ngIf="user">
-    <ng-template pTemplate="start">
-        <a routerlink="" class="layout-topbar-logo" href="/">
-        <img src="https://www.primefaces.org/primeng-v10-lts/assets/showcase/images/primeng.svg" height="40" class="p-mr-5">
-        </a>
-        <!-- <a routerlink="" class="layout-topbar-logo" href="/"><img alt="logo" src="https://sakai.primeng.org/assets/layout/images/logo-dark.svg"><span>SAKAI</span></a> -->
-
-        
-    </ng-template>
-    <ng-template #item let-item let-root="root">
-        <a pRipple class="flex items-center p-menubar-item-link" [routerLink]="item.routerLink" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}">
-            <span>{{ item.label }}</span>
-            <p-badge *ngIf="item.badge" [ngClass]="{ 'ml-auto': !root, 'ml-2': root }" [value]="item.badge"></p-badge>
-            <span *ngIf="item.shortcut" class="ml-auto border border-surface rounded bg-emphasis text-muted-color text-xs p-1">{{ item.shortcut }}</span>
-            <i *ngIf="item.items" [ngClass]="['ml-auto pi', root ? 'pi-angle-down' : 'pi-angle-right']"></i>
-        </a>
-    </ng-template>
-    <ng-template pTemplate="end">
-        <div class="flex items-center gap-2 text-center"> 
-            <span class="text-sm font-medium">You're logged in as <strong>{{ this.user.groups }}</strong> &nbsp;</span>
-            <button pButton type="button" icon="pi pi-power-off" class="p-button-danger" (click)="logout()"></button>
-            <i class="fa-solid fa-user text-lg"></i>
+    <!-- Main column -->
+    <div class="flex min-h-screen flex-1 flex-col">
+      <!-- Topbar -->
+      <header class="flex items-center justify-between border-b border-ink-200 bg-white px-6 py-3.5">
+        <span class="font-display text-lg text-ink-900 lg:hidden">MediHub</span>
+        <span class="hidden text-sm text-ink-500 lg:block">Welcome back{{ user.user?.first_name ? ', ' + user.user.first_name : '' }}</span>
+        <div class="flex items-center gap-3">
+          <span class="badge-emerald">{{ isAdmin ? 'Admin' : 'Customer' }}</span>
+          <button type="button" class="btn-secondary !px-3 !py-1.5" (click)="logout()">
+            Sign out
+          </button>
         </div>
-    </ng-template>
-    
-    
-    
-</p-menubar>
+      </header>
 
+      <!-- Page content -->
+      <main class="flex-1">
+        <router-outlet></router-outlet>
+      </main>
+    </div>
+  </div>
+</ng-container>
 
+<ng-template #guestOutlet>
+  <router-outlet></router-outlet>
+</ng-template>
 
-
-<!-- main app container -->
-<div class="container">
-    <router-outlet></router-outlet>
-</div>
+<app-toast></app-toast>

@@ -14,6 +14,7 @@ export class LoginComponent implements OnInit {
   loading = false;
   submitted = false;
   error = '';
+  year = new Date().getFullYear();
 
   constructor(
       private formBuilder: FormBuilder,

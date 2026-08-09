@@ -1,0 +1,19 @@
+<div *ngIf="visible" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="fixed inset-0 bg-ink-950/60 backdrop-blur-sm" (click)="onBackdropClick()"></div>
+  <div class="relative w-full card bg-white shadow-panel flex flex-col max-h-[85vh]" [style.max-width]="maxWidth">
+    <div class="flex items-center justify-between border-b border-ink-100 px-6 py-4 shrink-0">
+      <h3 class="text-lg font-display font-medium text-ink-900">{{ title }}</h3>
+      <button type="button" class="btn-icon" (click)="close()" aria-label="Close">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
+          <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+        </svg>
+      </button>
+    </div>
+    <div class="px-6 py-5 overflow-y-auto">
+      <ng-content></ng-content>
+    </div>
+    <div class="flex items-center justify-end gap-3 border-t border-ink-100 px-6 py-4 shrink-0" *ngIf="showFooter">
+      <ng-content select="[modal-footer]"></ng-content>
+    </div>
+  </div>
+</div>

@@ -1,133 +1,94 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+
 import { AuthenticationService } from './common/services/authentication.service';
 import { User } from './common/models/user';
-import { MenuItem } from 'primeng/api';
-import { Router } from '@angular/router';
-import { Role } from './common/constant/global.constant';
+
+export interface NavItem {
+  label: string;
+  routerLink?: string;
+  icon?: 'home' | 'list' | 'warning' | 'users' | 'money' | 'id-card' | 'chart' | 'box' | 'cog';
+  children?: NavItem[];
+}
 
 @Component({
   selector: 'app-root',
-  templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css']
+  templateUrl: './app.component.html'
 })
 export class AppComponent implements OnInit {
-  title = 'helloworldexample';
+  title = 'MediHub Distribution';
   user?: User | null;
-  items: MenuItem[] = []; // Initialize empty menu
-  
+  items: NavItem[] = [];
+
   constructor(
     private router: Router,
     private authenticationService: AuthenticationService
-  ) {
-      // this.authenticationService.user.subscribe(x => this.user = x);
-  }
+  ) { }
 
   ngOnInit() {
-    console.log("user details:", this.user);
-
     this.authenticationService.user.subscribe(user => {
       this.user = user;
-    if (this.user) {
-      this.menuNavigation(this.user.groups);
-      if (this.user.groups && this.user.groups.includes('admin') && this.user.groups.includes('account')) {
-        this.router.navigate(['']); // Redirect admins to home
-        return false; // Prevents further navigation execution
+      if (this.user) {
+        this.menuNavigation(this.user.groups);
       } else {
-        this.router.navigate(['/customer/home']); // Redirect customers to customer page
-        return false; // Prevents further navigation execution
+        this.items = [];
       }
-    }
-    else {
-      this.items = []; // Ensure the menu is empty when no user is logged in
-    }
-  });
-    
+    });
   }
-  
+
   get isAdmin() {
     return this.user && this.user.groups.includes('admin');
   }
 
-  menuNavigation(groups) {
-
+  menuNavigation(groups: string[]) {
     if (groups.includes('admin')) {
       this.items = [
-        {
-          label: 'Dashboard',
-          icon: 'pi pi-fw pi-home',
-          routerLink: '/'
-        },
+        { label: 'Dashboard', icon: 'home', routerLink: '/' },
         {
           label: 'Products',
-          items: [
-            { label: 'Product List', icon: 'pi pi-fw pi-list', routerLink: '/products' },
-            { label: 'Low Stock Inventory', icon: 'pi pi-fw pi-exclamation-triangle', routerLink: '/products/low-stock-inventory' }
+          children: [
+            { label: 'Product List', icon: 'list', routerLink: '/products' },
+            { label: 'Low Stock Inventory', icon: 'warning', routerLink: '/products/low-stock-inventory' }
           ]
         },
         {
           label: 'Quotations & Payments',
-          items: [
-            { label: 'Quotation Requests', icon: 'pi pi-fw pi-users', routerLink: '/quotations/requests' },
-            { label: 'Pending Payments', icon: 'pi pi-fw pi-money-bill', routerLink: '/quotations/payments' },
-            { label: 'Customer Accounts', icon: 'pi pi-fw pi-id-card', routerLink: '/customers/accounts' }
+          children: [
+            { label: 'Quotation Requests', icon: 'users', routerLink: '/quotations/requests' },
+            { label: 'Pending Payments', icon: 'money', routerLink: '/quotations/payments' },
+            { label: 'Customer Accounts', icon: 'id-card', routerLink: '/customers/accounts' }
           ]
         },
         {
           label: 'Reports',
-          items: [
-            { label: 'Sales Report', icon: 'pi pi-fw pi-chart-line', routerLink: '/reports/sales' },
-            { label: 'Stock Report', icon: 'pi pi-fw pi-box', routerLink: '/reports/stock' }
+          children: [
+            { label: 'Sales Report', icon: 'chart', routerLink: '/reports/sales' }
           ]
-        },
-        {
-          label: 'Settings',
-          icon: 'pi pi-fw pi-cog',
-          routerLink: '/settings'
         }
       ];
     } else if (groups.includes('account')) {
       this.items = [
-        {
-          label: 'Dashboard',
-          icon: 'pi pi-fw pi-home',
-          routerLink: '/'
-        },
+        { label: 'Dashboard', icon: 'home', routerLink: '/' },
         {
           label: 'Products',
-          items: [
-            { label: 'Product List', icon: 'pi pi-fw pi-list', routerLink: '/products' },
-            { label: 'Low Stock Inventory', icon: 'pi pi-fw pi-exclamation-triangle', routerLink: '/products/low-stock-inventory' }
+          children: [
+            { label: 'Product List', icon: 'list', routerLink: '/products' },
+            { label: 'Low Stock Inventory', icon: 'warning', routerLink: '/products/low-stock-inventory' }
           ]
         },
-        {
-          label: 'Quotation Requests', 
-          icon: 'pi pi-fw pi-users', 
-          routerLink: '/quotations/requests'
-        },
-        {
-          label: 'Settings',
-          icon: 'pi pi-fw pi-cog',
-          routerLink: '/settings'
-        }
+        { label: 'Quotation Requests', icon: 'users', routerLink: '/quotations/requests' }
       ];
     } else {
       this.items = [
-        { label: 'Quotation Requests', icon: 'pi pi-fw pi-home', routerLink: '/customer/home' },
-        // { label: 'Quotation Requests', icon: 'pi pi-fw pi-users', routerLink: '/customer/quotations-requests' },
-        { label: 'My Order', icon: 'pi pi-fw pi-money-bill', routerLink: '/customer/orders' },
-        { label: 'Settings', icon: 'pi pi-fw pi-users', routerLink: '/customer/settings' }
+        { label: 'Home', icon: 'home', routerLink: '/customer/home' },
+        { label: 'My Orders', icon: 'money', routerLink: '/customer/orders' },
+        { label: 'Settings', icon: 'cog', routerLink: '/customer/settings' }
       ];
     }
   }
 
   logout() {
     this.items = [];
-    // localStorage.removeItem('user');
-    this.items = []; // Clear the menu when logging out
     this.authenticationService.logout();
-    this.router.navigate(['/login']); // Redirect to login page
-
-    // this.authenticationService.logout();
   }
 }
-

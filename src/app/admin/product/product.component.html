@@ -1,363 +1,251 @@
-<!-- 
-{{ categories | json }}
-{{ suppliers | json }}
-{{ unitsOfMeasure | json }} -->
-
-<div class="card" style="margin-top: 35px;">
-    <p-toolbar styleClass="p-mb-4">
-        <ng-template pTemplate="left">
-            <!-- <button pButton pRipple [label]="Delete" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedProducts()" [disabled]="!selectedProducts || !selectedProducts.length"></button> -->
-            <h3>Product Lists</h3>
-        </ng-template>
-
-        <ng-template pTemplate="right">
-            <!-- <p-fileUpload mode="basic" accept="image/*" [maxFileSize]="1000000" label="Import" chooseLabel="Import" class="p-mr-2 p-d-inline-block"></p-fileUpload>
-            <button pButton pRipple label="Export" icon="pi pi-upload" class="p-button-help"></button> -->
-            <button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success p-mr-2" (click)="showCreateProductDialog()"></button>
-            
-            <span class="p-input-icon-left">
-                <i class="pi pi-search"></i>
-                <input pInputText type="text" (input)="dt.filterGlobal($event.target.value, 'contains')" placeholder="Global Search" />
-            </span>
-        </ng-template>
-    </p-toolbar>
-
-    <p-table
-    #dt
-    [value]="products"
-    [paginator]="true"
-    [loading]="loading"
-    [rows]="10"
-    [lazy]="true"
-    (onLazyLoad)="loadProductsLazy($event)"
-    [totalRecords]="totalRecords"
-    [columns]="cols"
-    [(selection)]="selectedProducts"
-    [rowHover]="true"
-    dataKey="id"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    [showCurrentPageReport]="true"
-  >
-    <ng-template pTemplate="header" let-columns>
-      <tr>
-        <th *ngFor="let col of cols" [pSortableColumn]="col.field">
-          {{ col.header }}
-        </th>
-        <th>&nbsp;</th>
-      </tr>
-    </ng-template>
-  
-    <ng-template pTemplate="body" let-product>
-      <tr>
-        <td>{{ product.name }}</td>
-        <td>{{ product.stock_quantity }}</td>
-        <td>{{ product.opex_price }}</td>
-        <td>{{ product.srp_price }}</td>
-        <td>{{ product.item_type }}</td>
-        <td>{{ product.item_tax_type }}</td>
-        <td>{{ product.item_status }}</td>
-        <td>
-          <button pButton label="Edit" icon="pi pi-pencil" class="p-button-primary" (click)="editProduct(product)">
-          </button>
-        </td>
-      </tr>
-    </ng-template>
-  
-    <ng-template pTemplate="summary">
-      <div class="flex items-center justify-between">
-        In total there are {{ totalRecords || 0 }} products.
-      </div>
-    </ng-template>
-  </p-table>
-  
+<div class="page-header">
+  <div>
+    <h1 class="text-xl">Products</h1>
+    <p class="mt-1 text-sm text-ink-500">Catalog, pricing and stock levels.</p>
+  </div>
+  <div class="flex items-center gap-3">
+    <input
+      type="text"
+      class="input !w-56"
+      placeholder="Search by name&hellip;"
+      [(ngModel)]="filterText"
+    />
+    <button type="button" class="btn-primary" (click)="showCreateProductDialog()">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4"><path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" /></svg>
+      New Product
+    </button>
+  </div>
 </div>
 
-
-<p-dialog 
-  [(visible)]="productDialog" 
-  header="Edit Product" 
-  [modal]="true" 
-  [closable]="true" 
-  [style]="{ width: '720px' }" 
-  (onHide)="hideDialog()"
->
-
-    <div class="p-grid p-fluid">
-        <div class="p-col-12 p-md-12">
-        <label for="name">Name</label>
-        <input id="name" type="text" pInputText [(ngModel)]="productToEdit.name" placeholder="Enter product name" />
-        </div>
-    
-        <div class="p-grid p-col-12">
-            <div class="p-col-6 p-md-6">
-                <label for="opex_price">Opex Price</label>
-                <input id="opex_price" type="number" pInputText [(ngModel)]="productToEdit.opex_price" placeholder="Enter opex price" />
-            </div>
-            <div class="p-col-6 p-md-6">
-                <label for="supplier_price">Supplier Price</label>
-                <input id="supplier_price" type="number" pInputText [(ngModel)]="productToEdit.supplier_price" placeholder="Enter supplier price" />
-            </div>
-        </div>
-
-        <div class="p-col-12 p-md-12">
-        <label for="wholesale_price">Wholesale Price</label>
-        <input id="wholesale_price" type="number" pInputText [(ngModel)]="productToEdit.wholesale_price" placeholder="Enter wholesale price" />
-        </div>
-        <div class="p-col-12 p-md-12">
-        <label for="srp_price">SRP Price</label>
-        <input id="srp_price" type="number" pInputText [(ngModel)]="productToEdit.srp_price" placeholder="Enter SRP price" />
-        </div>
-        <div class="p-col-12 p-md-12">
-        <label for="stock_quantity">Stock Quantity</label>
-        <input id="stock_quantity" type="number" pInputText [(ngModel)]="productToEdit.stock_quantity" placeholder="Enter stock quantity" />
-        </div>
-        <div class="p-col-12 p-md-12">
-        <label for="reorder_level">Reorder Level</label>
-        <input id="reorder_level" type="number" pInputText [(ngModel)]="productToEdit.reorder_level" placeholder="Enter reorder level" />
-        </div>
-        <div class="p-col-12 p-md-12">
-        <label for="item_tax_type">Item Tax Type</label>
-        <input id="item_tax_type" type="text" pInputText [(ngModel)]="productToEdit.item_tax_type" placeholder="Enter item tax type" />
-        </div>
-        <div class="p-col-12 p-md-12">
-        <label for="item_type">Item Type</label>
-        <input id="item_type" type="text" pInputText [(ngModel)]="productToEdit.item_type" placeholder="Enter item type" />
-        </div>
-        <div class="p-col-12 p-md-12">
-        <label for="item_status">Item Status</label>
-        <input id="item_status" type="text" pInputText [(ngModel)]="productToEdit.item_status" placeholder="Enter item status" />
-        </div>
-        <div class="p-col-12 p-md-12">
-        <label for="category">Category ID</label>
-        <input id="category" type="number" pInputText [(ngModel)]="productToEdit.category" placeholder="Enter category ID" />
-        </div>
-        <div class="p-col-12 p-md-12">
-        <label for="supplier">Supplier ID</label>
-        <input id="supplier" type="number" pInputText [(ngModel)]="productToEdit.supplier" placeholder="Enter supplier ID" />
-        </div>
-        <div class="p-col-12 p-md-12">
-        <label for="units_of_measure">Units of Measure ID</label>
-        <input id="units_of_measure" type="number" pInputText [(ngModel)]="productToEdit.units_of_measure" placeholder="Enter units of measure ID" />
-        </div>
+<div class="px-6 py-6">
+  <div class="card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="ledger-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th class="text-right">Quantity</th>
+            <th class="text-right">Opex Price</th>
+            <th class="text-right">SRP Price</th>
+            <th>Item Type</th>
+            <th>Tax Type</th>
+            <th>Status</th>
+            <th>&nbsp;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="loading">
+            <td colspan="8" class="text-center py-10 text-ink-400">
+              <span class="spinner"></span>
+            </td>
+          </tr>
+          <tr *ngIf="!loading && filteredProducts.length === 0">
+            <td colspan="8">
+              <div class="empty-state">
+                <p class="text-sm">No products found.</p>
+              </div>
+            </td>
+          </tr>
+          <tr *ngFor="let product of filteredProducts">
+            <td class="font-medium text-ink-900">{{ product.name }}</td>
+            <td class="ledger-figure">{{ product.stock_quantity }}</td>
+            <td class="ledger-figure">{{ product.opex_price }}</td>
+            <td class="ledger-figure">{{ product.srp_price }}</td>
+            <td>{{ product.item_type }}</td>
+            <td>{{ product.item_tax_type }}</td>
+            <td>
+              <span [class]="product.item_status === 'Active' ? 'badge-emerald' : 'badge-slate'">{{ product.item_status }}</span>
+            </td>
+            <td>
+              <button type="button" class="btn-secondary !px-3 !py-1.5" (click)="editProduct(product)">Edit</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-  
-  
-  <p-footer>
-    <button pButton label="Cancel" icon="pi pi-times" class="p-button-text" (click)="hideDialog()"></button>
-    <button pButton label="Save" icon="pi pi-check" class="p-button-text" (click)="saveProduct()"></button>
-  </p-footer>
-</p-dialog>
 
+    <app-pagination [page]="page" [pageSize]="pageSize" [totalRecords]="totalRecords" (pageChange)="onPageChange($event)"></app-pagination>
+  </div>
+</div>
 
-<p-dialog [(visible)]="createProductDialog" header="Create New Product" [modal]="true" [closable]="true" [responsive]="true" [style]="{ width: '50vw' }">
-    <div class="container">
-        <form [formGroup]="productForm">
-          <!-- Success and Error Messages -->
-          <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
-          <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
-    
-          <!-- Product Name -->
-          <div class="form-group mb-3">
-            <label for="name">Name</label>
-            <input
-              id="name"
-              class="form-control"
-              formControlName="name"
-              placeholder="Enter product name"
-            />
-            <div *ngIf="productForm.get('name')?.invalid && productForm.get('name')?.touched" class="text-danger">
-              Name is required.
-            </div>
-          </div>
-    
-          <!-- Product Description -->
-          <div class="form-group mb-3">
-            <label for="description">Description</label>
-            <textarea
-              id="description"
-              class="form-control"
-              formControlName="description"
-              placeholder="Enter product description"
-            ></textarea>
-            <div *ngIf="productForm.get('description')?.invalid && productForm.get('description')?.touched" class="text-danger">
-              Description is required.
-            </div>
-          </div>
-    
-          <!-- OPEX Price -->
-          <div class="form-group mb-3">
-            <label for="opex_price">OPEX Price</label>
-            <input
-              id="opex_price"
-              class="form-control"
-              formControlName="opex_price"
-              placeholder="Enter OPEX price"
-              type="number"
-            />
-            <div *ngIf="productForm.get('opex_price')?.invalid && productForm.get('opex_price')?.touched" class="text-danger">
-              OPEX price is required.
-            </div>
-          </div>
-    
-          <!-- Supplier Price -->
-          <div class="form-group mb-3">
-            <label for="supplier_price">Supplier Price</label>
-            <input
-              id="supplier_price"
-              class="form-control"
-              formControlName="supplier_price"
-              placeholder="Enter supplier price"
-              type="number"
-            />
-            <div *ngIf="productForm.get('supplier_price')?.invalid && productForm.get('supplier_price')?.touched" class="text-danger">
-              Supplier price is required.
-            </div>
-          </div>
+<app-modal [(visible)]="productDialog" title="Edit Product" maxWidth="42rem" (visibleChange)="!$event && hideDialog()">
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="sm:col-span-2">
+      <label class="label" for="name">Name</label>
+      <input id="name" type="text" class="input" [(ngModel)]="productToEdit.name" placeholder="Enter product name" />
+    </div>
+    <div>
+      <label class="label" for="opex_price">Opex Price</label>
+      <input id="opex_price" type="number" class="input" [(ngModel)]="productToEdit.opex_price" placeholder="Enter opex price" />
+    </div>
+    <div>
+      <label class="label" for="supplier_price">Supplier Price</label>
+      <input id="supplier_price" type="number" class="input" [(ngModel)]="productToEdit.supplier_price" placeholder="Enter supplier price" />
+    </div>
+    <div>
+      <label class="label" for="wholesale_price">Wholesale Price</label>
+      <input id="wholesale_price" type="number" class="input" [(ngModel)]="productToEdit.wholesale_price" placeholder="Enter wholesale price" />
+    </div>
+    <div>
+      <label class="label" for="srp_price">SRP Price</label>
+      <input id="srp_price" type="number" class="input" [(ngModel)]="productToEdit.srp_price" placeholder="Enter SRP price" />
+    </div>
+    <div>
+      <label class="label" for="stock_quantity">Stock Quantity</label>
+      <input id="stock_quantity" type="number" class="input" [(ngModel)]="productToEdit.stock_quantity" placeholder="Enter stock quantity" />
+    </div>
+    <div>
+      <label class="label" for="reorder_level">Reorder Level</label>
+      <input id="reorder_level" type="number" class="input" [(ngModel)]="productToEdit.reorder_level" placeholder="Enter reorder level" />
+    </div>
+    <div>
+      <label class="label" for="item_tax_type">Item Tax Type</label>
+      <input id="item_tax_type" type="text" class="input" [(ngModel)]="productToEdit.item_tax_type" placeholder="Enter item tax type" />
+    </div>
+    <div>
+      <label class="label" for="item_type">Item Type</label>
+      <input id="item_type" type="text" class="input" [(ngModel)]="productToEdit.item_type" placeholder="Enter item type" />
+    </div>
+    <div>
+      <label class="label" for="item_status">Item Status</label>
+      <input id="item_status" type="text" class="input" [(ngModel)]="productToEdit.item_status" placeholder="Enter item status" />
+    </div>
+    <div>
+      <label class="label" for="category">Category ID</label>
+      <input id="category" type="number" class="input" [(ngModel)]="productToEdit.category" placeholder="Enter category ID" />
+    </div>
+    <div>
+      <label class="label" for="supplier">Supplier ID</label>
+      <input id="supplier" type="number" class="input" [(ngModel)]="productToEdit.supplier" placeholder="Enter supplier ID" />
+    </div>
+    <div>
+      <label class="label" for="units_of_measure">Units of Measure ID</label>
+      <input id="units_of_measure" type="number" class="input" [(ngModel)]="productToEdit.units_of_measure" placeholder="Enter units of measure ID" />
+    </div>
+  </div>
 
-          <!-- Wholesale Price -->
-          <div class="form-group mb-3">
-            <label for="wholesale_price">Wholesale Price</label>
-            <input
-              id="wholesale_price"
-              class="form-control"
-              formControlName="wholesale_price"
-              placeholder="Enter wholesale price"
-              type="number"
-            />
-            <div *ngIf="productForm.get('wholesale_price')?.invalid && productForm.get('wholesale_price')?.touched" class="text-danger">
-              Wholesale price is required.
-            </div>
-          </div>
+  <div modal-footer class="flex items-center gap-3">
+    <button type="button" class="btn-secondary" (click)="hideDialog()">Cancel</button>
+    <button type="button" class="btn-primary" [disabled]="savingProduct" (click)="saveProduct()">
+      <span *ngIf="savingProduct" class="spinner"></span>
+      Save
+    </button>
+  </div>
+</app-modal>
 
-          <!-- SRP Price -->
-          <div class="form-group mb-3">
-            <label for="srp_price">SRP Price</label>
-            <input
-              id="srp_price"
-              class="form-control"
-              formControlName="srp_price"
-              placeholder="Enter SRP price"
-              type="number"
-            />
-            <div *ngIf="productForm.get('srp_price')?.invalid && productForm.get('srp_price')?.touched" class="text-danger">
-              SRP price is required.
-            </div>
-          </div>
-    
-          <!-- Stock Quantity -->
-          <div class="form-group mb-3">
-            <label for="stock_quantity">Stock Quantity</label>
-            <input
-              id="stock_quantity"
-              class="form-control"
-              formControlName="stock_quantity"
-              placeholder="Enter stock quantity"
-              type="number"
-            />
-            <div *ngIf="productForm.get('stock_quantity')?.invalid && productForm.get('stock_quantity')?.touched" class="text-danger">
-              Stock quantity is required.
-            </div>
-          </div>
-    
-          <!-- Reorder Level -->
-          <div class="form-group mb-3">
-            <label for="reorder_level">Reorder Level</label>
-            <input
-              id="reorder_level"
-              class="form-control"
-              formControlName="reorder_level"
-              placeholder="Enter reorder level"
-              type="number"
-            />
-            <div *ngIf="productForm.get('reorder_level')?.invalid && productForm.get('reorder_level')?.touched" class="text-danger">
-              Reorder level is required.
-            </div>
-          </div>
-    
-          <!-- Item Tax Type -->
-          <div class="form-group mb-3">
-            <label for="item_tax_type">Item Tax Type</label>
-            <select id="item_tax_type" class="form-control" formControlName="item_tax_type">
-              <option value="" disabled selected>Select tax type</option>
-              <option value="Regular">Regular</option>
-              <option value="Exempt">Exempt</option>
-            </select>
-            <div *ngIf="productForm.get('item_tax_type')?.invalid && productForm.get('item_tax_type')?.touched" class="text-danger">
-              Item tax type is required.
-            </div>
-          </div>
-    
-          <!-- Item Type -->
-          <div class="form-group mb-3">
-            <label for="item_type">Item Type</label>
-            <select id="item_type" class="form-control" formControlName="item_type">
-              <option value="" disabled selected>Select Item Status</option>
-              <option value="Purchased">Purchased</option>
-              <option value="Manufactured">Manufactured</option>
-            </select>
-            <div *ngIf="productForm.get('item_type')?.invalid && productForm.get('item_type')?.touched" class="text-danger">
-              Item status is required.
-            </div>
-          </div>
+<app-modal [(visible)]="createProductDialog" title="Create New Product" maxWidth="42rem" (visibleChange)="!$event && onCancel()">
+  <form [formGroup]="productForm" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="sm:col-span-2">
+      <label class="label" for="new_name">Name</label>
+      <input id="new_name" class="input" formControlName="name" placeholder="Enter product name" />
+      <p *ngIf="productForm.get('name')?.invalid && productForm.get('name')?.touched" class="mt-1 text-xs text-rose-600">Name is required.</p>
+    </div>
 
-          <!-- Item Status -->
-          <div class="form-group mb-3">
-            <label for="item_status">Item Status</label>
-            <select id="item_status" class="form-control" formControlName="item_status">
-              <option value="" disabled selected>Select Status</option>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
-            <div *ngIf="productForm.get('item_status')?.invalid && productForm.get('item_status')?.touched" class="text-danger">
-              Item status is required.
-            </div>
-          </div>
-    
-          <!-- Category -->
-          <div class="form-group mb-3">
-            <label for="category">Category</label>
-            <select id="category" class="form-control" formControlName="category">
-              <option value="" disabled selected>Select category</option>
-              <option *ngFor="let category of categories" [value]="category.id">{{ category.name }}</option>
-            </select>
-            <div *ngIf="productForm.get('category')?.invalid && productForm.get('category')?.touched" class="text-danger">
-              Category is required.
-            </div>
-          </div>
-    
-          <!-- Supplier -->
-          <div class="form-group mb-3">
-            <label for="supplier">Supplier</label>
-            <select id="supplier" class="form-control" formControlName="supplier">
-              <option value="" disabled selected>Select supplier</option>
-              <option *ngFor="let supplier of suppliers" [value]="supplier.id">{{ supplier.name }}</option>
-            </select>
-            <div *ngIf="productForm.get('supplier')?.invalid && productForm.get('supplier')?.touched" class="text-danger">
-              Supplier is required.
-            </div>
-          </div>
+    <div class="sm:col-span-2">
+      <label class="label" for="new_description">Description</label>
+      <textarea id="new_description" class="input" rows="3" formControlName="description" placeholder="Enter product description"></textarea>
+      <p *ngIf="productForm.get('description')?.invalid && productForm.get('description')?.touched" class="mt-1 text-xs text-rose-600">Description is required.</p>
+    </div>
 
-          <!-- Unit Of Measure -->
-          <div class="form-group mb-3">
-            <label for="units_of_measure">Unit Of Measure</label>
-            <select id="units_of_measure" class="form-control" formControlName="units_of_measure">
-              <option value="" disabled selected>Select supplier</option>
-              <option *ngFor="let units of unitsOfMeasure" [value]="units.id">{{ units.name }}</option>
-            </select>
-            <div *ngIf="productForm.get('units_of_measure')?.invalid && productForm.get('units_of_measure')?.touched" class="text-danger">
-              Supplier is required.
-            </div>
-          </div>
+    <div>
+      <label class="label" for="new_opex_price">OPEX Price</label>
+      <input id="new_opex_price" class="input" formControlName="opex_price" placeholder="Enter OPEX price" type="number" />
+      <p *ngIf="productForm.get('opex_price')?.invalid && productForm.get('opex_price')?.touched" class="mt-1 text-xs text-rose-600">OPEX price is required.</p>
+    </div>
 
-        </form>
-      </div>
-  
-    <!-- Footer with Cancel and Submit Buttons -->
-    <p-footer>
-      <button type="button" class="btn btn-secondary" (click)="onCancel()">Cancel</button>
-      <button type="button" class="btn btn-primary" (click)="onSubmit()">Submit</button>
-    </p-footer>
-  </p-dialog>
-  
-  
-  
+    <div>
+      <label class="label" for="new_supplier_price">Supplier Price</label>
+      <input id="new_supplier_price" class="input" formControlName="supplier_price" placeholder="Enter supplier price" type="number" />
+      <p *ngIf="productForm.get('supplier_price')?.invalid && productForm.get('supplier_price')?.touched" class="mt-1 text-xs text-rose-600">Supplier price is required.</p>
+    </div>
+
+    <div>
+      <label class="label" for="new_wholesale_price">Wholesale Price</label>
+      <input id="new_wholesale_price" class="input" formControlName="wholesale_price" placeholder="Enter wholesale price" type="number" />
+      <p *ngIf="productForm.get('wholesale_price')?.invalid && productForm.get('wholesale_price')?.touched" class="mt-1 text-xs text-rose-600">Wholesale price is required.</p>
+    </div>
+
+    <div>
+      <label class="label" for="new_srp_price">SRP Price</label>
+      <input id="new_srp_price" class="input" formControlName="srp_price" placeholder="Enter SRP price" type="number" />
+      <p *ngIf="productForm.get('srp_price')?.invalid && productForm.get('srp_price')?.touched" class="mt-1 text-xs text-rose-600">SRP price is required.</p>
+    </div>
+
+    <div>
+      <label class="label" for="new_stock_quantity">Stock Quantity</label>
+      <input id="new_stock_quantity" class="input" formControlName="stock_quantity" placeholder="Enter stock quantity" type="number" />
+      <p *ngIf="productForm.get('stock_quantity')?.invalid && productForm.get('stock_quantity')?.touched" class="mt-1 text-xs text-rose-600">Stock quantity is required.</p>
+    </div>
+
+    <div>
+      <label class="label" for="new_reorder_level">Reorder Level</label>
+      <input id="new_reorder_level" class="input" formControlName="reorder_level" placeholder="Enter reorder level" type="number" />
+      <p *ngIf="productForm.get('reorder_level')?.invalid && productForm.get('reorder_level')?.touched" class="mt-1 text-xs text-rose-600">Reorder level is required.</p>
+    </div>
+
+    <div>
+      <label class="label" for="new_item_tax_type">Item Tax Type</label>
+      <select id="new_item_tax_type" class="input" formControlName="item_tax_type">
+        <option value="" disabled selected>Select tax type</option>
+        <option value="Regular">Regular</option>
+        <option value="Exempt">Exempt</option>
+      </select>
+      <p *ngIf="productForm.get('item_tax_type')?.invalid && productForm.get('item_tax_type')?.touched" class="mt-1 text-xs text-rose-600">Item tax type is required.</p>
+    </div>
+
+    <div>
+      <label class="label" for="new_item_type">Item Type</label>
+      <select id="new_item_type" class="input" formControlName="item_type">
+        <option value="" disabled selected>Select item type</option>
+        <option value="Purchased">Purchased</option>
+        <option value="Manufactured">Manufactured</option>
+      </select>
+      <p *ngIf="productForm.get('item_type')?.invalid && productForm.get('item_type')?.touched" class="mt-1 text-xs text-rose-600">Item type is required.</p>
+    </div>
+
+    <div>
+      <label class="label" for="new_item_status">Item Status</label>
+      <select id="new_item_status" class="input" formControlName="item_status">
+        <option value="" disabled selected>Select status</option>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+      <p *ngIf="productForm.get('item_status')?.invalid && productForm.get('item_status')?.touched" class="mt-1 text-xs text-rose-600">Item status is required.</p>
+    </div>
+
+    <div>
+      <label class="label" for="new_category">Category</label>
+      <select id="new_category" class="input" formControlName="category">
+        <option value="" disabled selected>Select category</option>
+        <option *ngFor="let category of categories" [value]="category.id">{{ category.name }}</option>
+      </select>
+      <p *ngIf="productForm.get('category')?.invalid && productForm.get('category')?.touched" class="mt-1 text-xs text-rose-600">Category is required.</p>
+    </div>
+
+    <div>
+      <label class="label" for="new_supplier">Supplier</label>
+      <select id="new_supplier" class="input" formControlName="supplier">
+        <option value="" disabled selected>Select supplier</option>
+        <option *ngFor="let supplier of suppliers" [value]="supplier.id">{{ supplier.name }}</option>
+      </select>
+      <p *ngIf="productForm.get('supplier')?.invalid && productForm.get('supplier')?.touched" class="mt-1 text-xs text-rose-600">Supplier is required.</p>
+    </div>
+
+    <div>
+      <label class="label" for="new_units_of_measure">Unit of Measure</label>
+      <select id="new_units_of_measure" class="input" formControlName="units_of_measure">
+        <option value="" disabled selected>Select unit</option>
+        <option *ngFor="let units of unitsOfMeasure" [value]="units.id">{{ units.name }}</option>
+      </select>
+      <p *ngIf="productForm.get('units_of_measure')?.invalid && productForm.get('units_of_measure')?.touched" class="mt-1 text-xs text-rose-600">Unit of measure is required.</p>
+    </div>
+  </form>
+
+  <div modal-footer class="flex items-center gap-3">
+    <button type="button" class="btn-secondary" (click)="onCancel()">Cancel</button>
+    <button type="button" class="btn-primary" [disabled]="submittingProduct" (click)="onSubmit()">
+      <span *ngIf="submittingProduct" class="spinner"></span>
+      Submit
+    </button>
+  </div>
+</app-modal>

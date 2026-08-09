@@ -1,171 +1,89 @@
 import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
 import { first } from 'rxjs/operators';
-import { FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
-import { QuotationService, Quotation } from '../../common/services/quotation.service';
+import { QuotationService } from '../../common/services/quotation.service';
 import { QuotationItem, QuotationRequest } from 'src/app/common/models/quotation';
-import { Product } from 'src/app/common/models/product';
 import { Customer } from '../../common/models/customer';
 import { PaymentNotesService } from '../../common/services/payment-notes.service';
 import { PaymentNotes } from 'src/app/common/models/payment-notes';
-
+import { ToastService } from '../../common/components/toast/toast.service';
 
 interface PaginatedResponse<T> {
-  count: number; // Total number of items
-  next: string | null; // URL for the next page
-  previous: string | null; // URL for the previous page
-  results: T[]; // Array of items (products in this case)
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
 }
 
 @Component({
   selector: 'app-quotation',
-  templateUrl: './quotation.component.html',
-  styleUrls: ['./quotation.component.css']
+  templateUrl: './quotation.component.html'
 })
 export class QuotationComponent implements OnInit {
 
   @ViewChild('printSection', { static: false }) printSection: ElementRef;
   todayDate = new Date().toLocaleDateString();
-  data = [
-    { name: 'Laptop', price: 1200 },
-    { name: 'Mouse', price: 25 },
-    { name: 'Keyboard', price: 50 }
-  ];
 
-  quotationForm: FormGroup;
-  quotations: QuotationRequest[] = []; // To store quotation requests with their items
-  loading: boolean = false; 
-
-  quotation: Quotation | null = null;
+  quotations: QuotationRequest[] = [];
+  loading = false;
+  filterText = '';
 
   productOrderList: QuotationItem[] = [];
-  productListDialog: boolean = false;
-  orderTotalAmount: number = 0;
+  productListDialog = false;
+  orderTotalAmount = 0;
 
-  customers: Customer[] = [];
-  salesQuotation: QuotationRequest[] = [];
-  
+  customer: Customer | null = null;
+  salesQuotation: QuotationRequest | null = null;
 
   notes: PaymentNotes[] = [];
-  newNote: PaymentNotes = { payment: 1, message: '' }; 
-  notesDialog: boolean = false;
+  newNote: PaymentNotes = { payment: 1, message: '' };
+  notesDialog = false;
+  notesLoading = false;
 
   quotation_request: number;
 
   constructor(
-    private fb: FormBuilder, 
     private quotationService: QuotationService,
-    private paymentNotesService: PaymentNotesService
-  ) {
-    this.quotationForm = this.fb.group({
-      customerId: [null, Validators.required],
-      paymentTerms: ['', Validators.required],
-      remarks: [''],
-      items: this.fb.array([this.createItemFormGroup()]), // Start with one item
-    });
-  }
+    private paymentNotesService: PaymentNotesService,
+    private toast: ToastService
+  ) { }
 
   ngOnInit(): void {
     this.fetchQuotations();
-
-    // this.fetchQuotation();
   }
 
-  // fetchQuotation(): void {
-  //   this.quotationService.getQuotation().subscribe((data) => {
-  //     this.quotation = data;
-  //     console.log('Quotation:', this.quotation);
-  //   });
-  // }
-
-  // saveQuotation(): void {
-  //   if (this.quotation) {
-  //     this.quotationService.saveQuotation(this.quotation).subscribe(response => {
-  //       console.log('Quotation saved successfully', response);
-  //     });
-  //   }
-  // }
-  
+  get filteredQuotations(): QuotationRequest[] {
+    if (!this.filterText.trim()) { return this.quotations; }
+    const needle = this.filterText.trim().toLowerCase();
+    return this.quotations.filter(q =>
+      (q.quotation_number || '').toLowerCase().includes(needle) ||
+      ((q.customer as any)?.company_name || '').toLowerCase().includes(needle)
+    );
+  }
 
   fetchQuotations(): void {
-    this.loading = true; // Show loading spinner
-    var page =  0;
-    this.quotationService.getAllQuotations(page).pipe(first()).subscribe({
+    this.loading = true;
+    this.quotationService.getAllQuotations(0).pipe(first()).subscribe({
       next: (response: PaginatedResponse<QuotationRequest>) => {
-        console.log('Response:', response);
-        this.quotations = response.results || []; // Store the fetched data
-        console.log('Quotations:', this.quotations || []);
-        this.loading = false; // Hide loading spinner
+        this.quotations = response.results || [];
+        this.loading = false;
       },
-      error: (err) => {
-        console.error('Error fetching quotations:', err);
-        this.loading = false; // Hide loading spinner
-        alert('Failed to load quotations. Please try again.');
+      error: () => {
+        this.loading = false;
+        this.toast.add({ severity: 'error', summary: 'Failed to load quotations' });
       },
     });
   }
 
-  get items(): FormArray {
-    return this.quotationForm.get('items') as FormArray;
-  }
-
-  createItemFormGroup(): FormGroup {
-    return this.fb.group({
-      productId: [null, Validators.required],
-      quantity: [1, [Validators.required, Validators.min(1)]],
-      unitPrice: [0, [Validators.required, Validators.min(0)]],
-    });
-  }
-
-  addItem(): void {
-    this.items.push(this.createItemFormGroup());
-  }
-
-  removeItem(index: number): void {
-    this.items.removeAt(index);
-  }
-
-  submitQuotation(): void {
-    if (this.quotationForm.valid) {
-      const quotationRequest = this.quotationForm.value;
-      this.quotationService.createQuotationRequest(quotationRequest).subscribe({
-        next: (response) => {
-          alert('Quotation request created successfully!');
-          this.quotationForm.reset();
-          this.items.clear();
-          this.items.push(this.createItemFormGroup()); // Reset to one item
-        },
-        error: (err) => {
-          console.error('Error creating quotation request:', err);
-          alert('Failed to create quotation request. Please try again.');
-        },
-      });
-    } else {
-      alert('Please fill out all required fields.');
-    }
-  }
-
-  showProductListDialog(items: QuotationItem[], client: Customer[], totalAmount: number, salesQuotation: QuotationRequest[]) {
-    console.log('items:', items, Array.isArray(items));
-    console.log('salesQuotation:', items[0].quotation_request);
-  
-
-    // if (!Array.isArray(items)) {
-    //   console.error('items is not an array', items);
-    //   return;
-    // }
-  
-    // if (!Array.isArray(customer)) {
-    //   console.error('customer is not an array', customer);
-    //   return;
-    // }
-    this.quotation_request = items[0].quotation_request;
-    this.productOrderList = items;
+  showProductListDialog(items: QuotationItem[], customer: Customer, totalAmount: number, salesQuotation: QuotationRequest) {
+    this.quotation_request = items?.length ? items[0].quotation_request : salesQuotation.id;
+    this.productOrderList = items || [];
     this.orderTotalAmount = totalAmount;
     this.salesQuotation = salesQuotation;
-    this.customers = client;
+    this.customer = customer;
     this.productListDialog = true;
   }
-  hideProductListDialogg() {
+
+  hideProductListDialog() {
     this.orderTotalAmount = 0;
     this.productListDialog = false;
   }
@@ -192,18 +110,21 @@ export class QuotationComponent implements OnInit {
     printWindow.document.close();
   }
 
-
   showNotesDialog(paymentId: number) {
-    this.getNotes();
+    this.newNote = { payment: paymentId, message: '' };
     this.productListDialog = false;
     this.notesDialog = true;
-    this.paymentNotesService.getNotesByPayment(paymentId).subscribe((data) => {
-      console.log("data", data);
-      this.notes = data;
-
+    this.notesLoading = true;
+    this.paymentNotesService.getNotesByPayment(paymentId).subscribe({
+      next: (data) => {
+        this.notes = data;
+        this.notesLoading = false;
+      },
+      error: () => {
+        this.notesLoading = false;
+        this.toast.add({ severity: 'error', summary: 'Failed to load notes' });
+      }
     });
-
-    
   }
 
   hideNotesDialog() {
@@ -211,20 +132,15 @@ export class QuotationComponent implements OnInit {
     this.productListDialog = true;
   }
 
-  getNotes(): void {
-    this.paymentNotesService.getNotes().subscribe((data) => {
-      console.log("Get all notes", data)
-      this.notes = data;
-    });
-  }
-  
-
   addNote(): void {
-    if (!this.newNote.message.trim()) return;
+    if (!this.newNote.message.trim()) { return; }
 
-    this.paymentNotesService.createNote(this.newNote).subscribe((note) => {
-      this.notes.unshift(note);  // Add new note to top
-      this.newNote.message = '';  // Reset input field
+    this.paymentNotesService.createNote(this.newNote).subscribe({
+      next: (note) => {
+        this.notes.unshift(note);
+        this.newNote.message = '';
+      },
+      error: () => this.toast.add({ severity: 'error', summary: 'Failed to add note' })
     });
   }
 

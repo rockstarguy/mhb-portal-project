@@ -1,0 +1,24 @@
+<div class="fixed top-4 right-4 z-[60] flex w-80 flex-col gap-2">
+  <div
+    *ngFor="let m of messages"
+    class="card border-l-4 px-4 py-3 shadow-panel"
+    [ngClass]="{
+      'border-l-emerald-600': m.severity === 'success',
+      'border-l-ink-600': m.severity === 'info',
+      'border-l-amber-600': m.severity === 'warn',
+      'border-l-rose-600': m.severity === 'error'
+    }"
+  >
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="text-sm font-semibold text-ink-900">{{ m.summary }}</p>
+        <p *ngIf="m.detail" class="mt-0.5 text-sm text-ink-500">{{ m.detail }}</p>
+      </div>
+      <button type="button" (click)="dismiss(m.id)" class="text-ink-400 hover:text-ink-600" aria-label="Dismiss">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
+          <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>

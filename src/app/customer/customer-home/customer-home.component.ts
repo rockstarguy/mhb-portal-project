@@ -3,102 +3,101 @@ import { Product } from '../../common/models/product';
 import { CustomerProductService } from '../../common/services/customer-product.service';
 import { QuotationService } from '../../common/services/quotation.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { MessageService } from 'primeng/api';
-import { QuotationRequest } from '../../common/models/quotation';
+import { ToastService } from '../../common/components/toast/toast.service';
 
 @Component({
   selector: 'app-customer-home',
-  templateUrl: './customer-home.component.html',
-  styleUrls: ['./customer-home.component.css'],
-  providers: [MessageService]
+  templateUrl: './customer-home.component.html'
 })
 export class CustomerHomeComponent implements OnInit {
 
   products: Product[] = [];
-  searchQuery: string = '';
-  totalRecords: number = 0;
-  loading: boolean = false;
-  pageSize: number = 10;
-  currentPage: number = 1;
-  
+  searchQuery = '';
+  totalRecords = 0;
+  loading = false;
+  pageSize = 10;
+  currentPage = 1;
+
   quotationForm: FormGroup;
-  quotations: any[] = [];
-  paymentOptions: any[] = [];
+  paymentOptions = ['Bank Transfer', 'GCash', 'COD', 'Online Transfer', 'Cheque'];
   user: any = null;
 
-  hideRequestForm: boolean = false;
-  isProductHidden: boolean = false;
-  quotationRequestRes: QuotationRequest | any = null;
+  showRequestForm = false;
+  submittingQuotation = false;
 
   constructor(
     private customerProductService: CustomerProductService,
     private fb: FormBuilder,
     private quotationService: QuotationService,
-    private messageService: MessageService
+    private toast: ToastService
   ) {}
 
   ngOnInit(): void {
-
-    this.isProductHidden = true;
-    this.hideRequestForm = true;
-    const quoteRequestId = 5;
-    this.quotationService.getQuotation(quoteRequestId).subscribe((data) => {
-      this.quotationRequestRes = data;
-      console.log('Quotation:', this.quotationRequestRes);
-    });
-
-
-
-    /// DO NOT DELETE
     const userData = localStorage.getItem('user');
-    
     if (userData) {
       this.user = JSON.parse(userData);
     }
-    
+
     const today = new Date();
     const validUntilDate = new Date();
-    validUntilDate.setDate(today.getDate() + 10); // Add 10 days
+    validUntilDate.setDate(today.getDate() + 10);
 
-    // Dropdown options
-    this.paymentOptions = [
-      { label: 'Bank Transfer', value: 'Bank Transfer' },
-      { label: 'GCash', value: 'GCash' },
-      { label: 'COD', value: 'COD' },
-      { label: 'Online Transfer', value: 'Online Transfer' },
-      { label: 'Cheque', value: 'Cheque' }
-    ];
-
-    this.loadProducts();
     this.quotationForm = this.fb.group({
       payment_terms: ['', Validators.required],
-      valid_until: [validUntilDate.toISOString().split('T')[0], Validators.required], // Set default value
-      customer_id: this.user.customer_id,
+      valid_until: [validUntilDate.toISOString().split('T')[0], Validators.required],
+      customer_id: [this.user?.customer_id],
       remarks: ['']
     });
+
+    this.loadProducts();
+  }
+
+  openRequestForm(): void {
+    this.showRequestForm = true;
+  }
+
+  closeRequestForm(): void {
+    this.showRequestForm = false;
   }
 
   submitQuotation() {
-    if (this.quotationForm.valid) {
-      this.quotationService.createQuotationRequest(this.quotationForm.value).subscribe(response => {
-        this.quotationRequestRes = response;
-        console.log("quotationRequestRes: ", this.quotationRequestRes)
-        this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Quotation Request Submitted' });
-        this.isProductHidden = true;
-        this.hideRequestForm = true;
-        this.quotationForm.reset();
-      });
+    if (this.quotationForm.invalid) {
+      this.quotationForm.markAllAsTouched();
+      return;
     }
+
+    this.submittingQuotation = true;
+    this.quotationService.createQuotationRequest(this.quotationForm.value).subscribe({
+      next: () => {
+        this.submittingQuotation = false;
+        this.toast.add({ severity: 'success', summary: 'Quotation request submitted' });
+        this.showRequestForm = false;
+        this.quotationForm.reset({
+          payment_terms: '',
+          valid_until: this.quotationForm.value.valid_until,
+          customer_id: this.user?.customer_id,
+          remarks: ''
+        });
+      },
+      error: () => {
+        this.submittingQuotation = false;
+        this.toast.add({ severity: 'error', summary: 'Failed to submit quotation request' });
+      }
+    });
   }
 
   loadProducts() {
     this.loading = true;
-    this.customerProductService.getProducts(this.searchQuery, this.currentPage).subscribe(response => {
-      this.products = response.results;
-
-      console.log("products result: ", this.products)
-      this.totalRecords = response.count;
-      this.loading = false;
+    this.customerProductService.getProducts(this.searchQuery, this.currentPage).subscribe({
+      next: (response) => {
+        this.products = response.results;
+        this.totalRecords = response.count;
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+        this.toast.add({ severity: 'error', summary: 'Failed to load products' });
+      }
     });
   }
 
@@ -107,14 +106,13 @@ export class CustomerHomeComponent implements OnInit {
     this.loadProducts();
   }
 
-  onPageChange(event: any) {
-    this.currentPage = event.first / event.rows + 1;
+  onPageChange(page: number) {
+    this.currentPage = page;
     this.loadProducts();
   }
 
   addToOrder(product: Product) {
-    alert(`Added ${product.name} to order!`);
-    // Implement order logic here
+    this.toast.add({ severity: 'info', summary: `Added ${product.name} to order` });
   }
-  
+
 }

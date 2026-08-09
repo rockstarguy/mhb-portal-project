@@ -1,72 +1,79 @@
 import { Component, OnInit } from '@angular/core';
 import { Payment } from '../../common/models/payment';
 import { PaymentService } from '../../common/services/payment.service';
+import { ToastService } from '../../common/components/toast/toast.service';
 
 @Component({
   selector: 'app-payment',
-  templateUrl: './payment.component.html',
-  styleUrls: ['./payment.component.css']
+  templateUrl: './payment.component.html'
 })
 export class PaymentComponent implements OnInit {
 
   payments: Payment[] = [];
+  filterText = '';
   selectedPayment: any = null;
-  updatedStatus: string = '';
-  loading: boolean = false; 
-  paymentDialog: boolean = false;
-  
+  updatedStatus = '';
+  loading = false;
+  saving = false;
+  paymentDialog = false;
 
-  constructor(private paymentService: PaymentService) {}
+  constructor(private paymentService: PaymentService, private toast: ToastService) {}
 
   ngOnInit(): void {
     this.loading = true;
     this.fetchPayments();
   }
 
+  get filteredPayments(): Payment[] {
+    if (!this.filterText.trim()) { return this.payments; }
+    const needle = this.filterText.trim().toLowerCase();
+    return this.payments.filter((p: any) =>
+      (p.transaction_reference || '').toLowerCase().includes(needle) ||
+      (p.quotation_request?.customer?.company_name || '').toLowerCase().includes(needle)
+    );
+  }
+
   fetchPayments(): void {
-    this.paymentService.getPayments().subscribe(
-      (data: Payment[]) => {
-        console.log('Payments:', data);
+    this.paymentService.getPayments().subscribe({
+      next: (data: Payment[]) => {
         this.payments = data;
         this.loading = false;
       },
-      (error) => {
-        console.error('Error fetching payments:', error);
+      error: () => {
+        this.loading = false;
+        this.toast.add({ severity: 'error', summary: 'Failed to load payments' });
       }
-    );
+    });
   }
 
-
-
-  // Select a payment for editing
   selectPayment(payment: any): void {
     this.paymentDialog = true;
-    this.selectedPayment = { ...payment }; // Clone the object
-    this.updatedStatus = payment.payment_status; // Default status
+    this.selectedPayment = { ...payment };
+    this.updatedStatus = payment.payment_status;
   }
 
-  // Update payment status
+  hideDialog(): void {
+    this.paymentDialog = false;
+    this.selectedPayment = null;
+  }
+
   updatePayment(): void {
-    this.loading = true;
-    if (!this.selectedPayment) return;
+    if (!this.selectedPayment) { return; }
+    this.saving = true;
 
-    const updatedData = {
-      payment_status: this.updatedStatus
-    };
-
-    this.paymentService.updatePayment(this.selectedPayment.id, updatedData).subscribe(
-      (response) => {
-        console.log('Payment updated successfully:', response);
-        this.fetchPayments(); // Refresh data
-        this.selectedPayment = null;
+    this.paymentService.updatePayment(this.selectedPayment.id, { payment_status: this.updatedStatus }).subscribe({
+      next: () => {
+        this.saving = false;
         this.paymentDialog = false;
-        this.loading = false;
+        this.selectedPayment = null;
+        this.toast.add({ severity: 'success', summary: 'Payment updated' });
+        this.fetchPayments();
       },
-      (error) => {
-        this.loading = false;
-        console.error('Error updating payment:', error);
+      error: () => {
+        this.saving = false;
+        this.toast.add({ severity: 'error', summary: 'Failed to update payment' });
       }
-    );
+    });
   }
 
 }

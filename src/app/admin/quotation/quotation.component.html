@@ -1,337 +1,159 @@
+<div class="page-header">
+  <div>
+    <h1 class="text-xl">Quotation Requests</h1>
+    <p class="mt-1 text-sm text-ink-500">Review customer quotations and their order details.</p>
+  </div>
+  <input
+    type="text"
+    class="input !w-64"
+    placeholder="Search by number or customer&hellip;"
+    [(ngModel)]="filterText"
+  />
+</div>
 
-<!-- <div *ngIf="quotation">
-    <h2>Quotation Details</h2>
-    
-    <p><strong>Customer ID:</strong> {{ quotation.customer }}</p>
-    <p><strong>Payment Terms:</strong> {{ quotation.payment_terms }}</p>
-    <p><strong>Remarks:</strong> {{ quotation.remarks }}</p>
-  
-    <h3>Quotation Items</h3>
-  
-    <p-table [value]="quotation.quotation_items" [paginator]="true" [rows]="5" responsiveLayout="scroll">
-      <ng-template pTemplate="header">
-        <tr>
-          <th>Product ID</th>
-          <th>Quantity</th>
-          <th>Unit Price</th>
-          <th>Total Price</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-item>
-        <tr>
-          <td>{{ item.product }}</td>
-          <td>{{ item.quantity }}</td>
-          <td>{{ item.unit_price | currency }}</td>
-          <td>{{ (item.quantity * item.unit_price) | currency }}</td>
-        </tr>
-      </ng-template>
-    </p-table>
-  
-    <button pButton type="button" label="Save Quotation" (click)="saveQuotation()"></button>
-  </div> -->
-  
-  
- <div class="card" style="margin-top: 35px;">
-  <p-toolbar styleClass="p-mb-4">
-    <ng-template pTemplate="left">
-        <!-- <button pButton pRipple [label]="Delete" icon="pi pi-trash" class="p-button-danger" (click)="deleteSelectedProducts()" [disabled]="!selectedProducts || !selectedProducts.length"></button> -->
-        <h3>Quotation Request</h3>
-    </ng-template>
-
-    <ng-template pTemplate="right">
-        <!-- <p-fileUpload mode="basic" accept="image/*" [maxFileSize]="1000000" label="Import" chooseLabel="Import" class="p-mr-2 p-d-inline-block"></p-fileUpload>
-        <button pButton pRipple label="Export" icon="pi pi-upload" class="p-button-help"></button> -->
-        <!-- <button pButton pRipple label="New" icon="pi pi-plus" class="p-button-success p-mr-2" (click)="showCreateProductDialog()"></button> -->
-        
-        <span class="p-input-icon-left">
-            <i class="pi pi-search"></i>
-            <input pInputText type="text" (input)="dt.filterGlobal($event.target.value, 'contains')" placeholder="Global Search" />
-        </span>
-    </ng-template>
-</p-toolbar>
-    <div class="p-fluid">
-        <p-table
-        [value]="quotations"
-        [loading]="loading"
-        [paginator]="true"
-        [rows]="10"
-        responsiveLayout="scroll"
-        >
-        <ng-template pTemplate="header">
-            <tr>
+<div class="px-6 py-6">
+  <div class="card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="ledger-table">
+        <thead>
+          <tr>
             <th>Quotation No.</th>
             <th>Company/Customer</th>
-            <th>Total Amount</th>
+            <th class="text-right">Total Amount</th>
             <th>Payment Status</th>
             <th>Valid Until</th>
             <th>&nbsp;</th>
-            </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-quotation>
-            <tr>
-            <td>{{ quotation.quotation_number }}</td>
-            <td>{{ quotation.customer.company_name }}</td>
-            <td>{{ quotation.total_amount | currency:'PHP' }}</td>
-            <td>{{ quotation.status }}</td>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="loading">
+            <td colspan="6" class="text-center py-10 text-ink-400"><span class="spinner"></span></td>
+          </tr>
+          <tr *ngIf="!loading && filteredQuotations.length === 0">
+            <td colspan="6">
+              <div class="empty-state"><p class="text-sm">No quotations found.</p></div>
+            </td>
+          </tr>
+          <tr *ngFor="let quotation of filteredQuotations">
+            <td class="font-medium text-ink-900">{{ quotation.quotation_number }}</td>
+            <td>{{ quotation.customer?.company_name }}</td>
+            <td class="ledger-figure">{{ quotation.total_amount | currency:'PHP' }}</td>
+            <td><span class="badge-slate">{{ quotation.status }}</span></td>
             <td>{{ quotation.valid_until | date }}</td>
             <td>
-                <!-- <ul>
-                <li *ngFor="let item of quotation.items">
-                    {{ item.quantity }} x {{ item.product?.name | json }} @ {{ item.unit_price | currency }}
-                </li>
-                </ul> -->
-                <!-- <button pButton type="button" icon="pi pi-check" iconPos="left"></button> -->
-                <!-- <button type="button" (click)="showProductListDialog()" icon="pi pi-info-circle" label="Show"></button> -->
-                <!-- <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success p-mr-2" (click)="editProduct(product)"></button> -->
-                <button pButton label="Order List" icon="pi pi-image" class="p-button-primary btn-sm" (click)="showProductListDialog(quotation.items, quotation.customer, quotation.total_amount, quotation)"></button>
+              <button type="button" class="btn-secondary !px-3 !py-1.5"
+                (click)="showProductListDialog(quotation.items, quotation.customer, quotation.total_amount, quotation)">
+                Order List
+              </button>
             </td>
-            
-            </tr>
-        </ng-template>
-        <ng-template pTemplate="emptymessage">
-            <tr>
-            <td colspan="5" class="p-text-center">No quotations found.</td>
-            </tr>
-        </ng-template>
-        </p-table>
+          </tr>
+        </tbody>
+      </table>
     </div>
+  </div>
 </div>
-  
 
-<p-dialog [blockScroll]="false" [(visible)]="productListDialog" [style]="{width: '80vw'}" [closable]="true"  [baseZIndex]="10000" [maximizable]="true" [modal]="true" [resizable]="true" [contentStyle]="{height: '420px'}">
-  
-  <p-header>
-    <!-- <button type="button" pButton pRipple icon="pi pi-comments"  class="p-mr-2" pTooltip="Make a notes" tooltipPosition="bottom"></button> -->
-    
-  </p-header>
-
+<app-modal [(visible)]="productListDialog" title="Sales Quotation" maxWidth="56rem" [showFooter]="true" (visibleChange)="!$event && hideProductListDialog()">
   <div #printSection id="print-section">
-    
-    
-    
-    <div class="p-card">
-      <div class="p-card-header" *ngIf="customers">
-          <div class="p-grid" style="padding: 1rem;">
-            <div class="p-col-8">
-                <div class="p-grid">
-                    <div class="p-col-12">
-                      <h3>{{customers.company_name}}</h3>
-                      <p><strong>Address:</strong> {{customers.company_address}}</p>
-                      <p><strong>Contact:</strong> {{customers.contact_phone}}</p>
-                      <p><strong>Email Address:</strong> {{customers.contact_email}}</p>
-                    </div>
-                    <div class="p-col-12">
-                        <h6>Delivered to:</h6>
-                        <h5>{{customers.company_name}}</h5>
-                        <p>{{customers.company_address}}</p>
-                    </div>
-                </div>
-            </div>
-            <div class="p-col-4">
-              <h3>Sales Quotation</h3>
-              <p><strong>Date:</strong> 2024-12-31</p>
-              <p><strong>Quotation No:</strong> {{salesQuotation.quotation_number}}</p>
-            </div>
-          </div>
+    <div *ngIf="customer" class="grid grid-cols-1 gap-6 sm:grid-cols-3">
+      <div class="sm:col-span-2">
+        <h3 class="text-base">{{ customer.company_name }}</h3>
+        <p class="mt-1 text-sm text-ink-600"><span class="text-ink-400">Address:</span> {{ customer.company_address }}</p>
+        <p class="text-sm text-ink-600"><span class="text-ink-400">Contact:</span> {{ customer.contact_phone }}</p>
+        <p class="text-sm text-ink-600"><span class="text-ink-400">Email:</span> {{ customer.contact_email }}</p>
       </div>
-    
-      <div class="p-card-body" >
-        
-
-          <div class="p-grid" *ngIf="salesQuotation" style="margin: 4px 3px 15px 3px;">
-            <div class="p-col-12 p-md-6 p-lg-3" style="border: 1px solid #e9e9e9;"><p><strong>Payment Terms:</strong></p>{{ salesQuotation.payment_terms }}</div>
-            <div class="p-col-12 p-md-6 p-lg-3" style="border: 1px solid #e9e9e9;"><p><strong>Total Amount:</strong></p>{{ salesQuotation.total_amount | currency:'PHP' }}</div>
-            <div class="p-col-12 p-md-6 p-lg-3" style="border: 1px solid #e9e9e9;"><p><strong>Status:</strong></p>{{ salesQuotation.status }}</div>
-            <div class="p-col-12 p-md-6 p-lg-3" style="border: 1px solid #e9e9e9;"><p><strong>Valid Until:</strong></p>{{ salesQuotation.valid_until }}</div>
-          </div>
-
-        <!-- </div> -->
-
-        <!-- app.component.html -->
-<!--<table>
-
-  <ng-template pTemplate="header">
-    <tr>
-      <th>Name</th>
-      <th>Category</th>
-      <th>Quantity</th>
-    </tr>
-  </ng-template>
-  <ng-template pTemplate="body">
-    <tr *ngIf="salesQuotation">
-      <td>{{ salesQuotation.payment_terms }}</td>
-      <td>{{ salesQuotation.status }}</td>
-      <td>{{ salesQuotation.valid_until }}</td>
-    </tr>
-  </ng-template>
-</table> -->
-
-
-
-        
-        <!-- <p-table>
-          <ng-template pTemplate="header">
-              <tr>
-                  <th>Customer Reference</th>
-                  <th>Payment Terms</th>
-                  <th>Status</th>
-                  <th>Valid Until</th>
-              </tr>
-          </ng-template>
-          <ng-template pTemplate="body">
-              <tr>
-                  <td>{{salesQuotation | json }}</td>
-                  <td>{{salesQuotation.payment_terms}}</td>
-                  <td>{{salesQuotation.status}}</td>
-                  <td>{{salesQuotation.valid_until}}</td>
-              </tr>
-          </ng-template>
-        </p-table> -->
-
-        <p-table [value]="productOrderList" [scrollable]="true" scrollHeight="flex">
-          <ng-template pTemplate="header">
-            <tr>
-              <th>Item Code</th>
-              <th>Description</th>
-              <th>Quantity</th>
-              <th>Unit Price</th>
-              <th>Total</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-item>
-            <tr>
-              <td>{{ item.product?.product_code }}</td>
-              <td>{{ item.product?.name }}</td>
-              <td>{{ item.quantity }}</td>
-              <td>{{ item.unit_price | currency:'PHP' }}</td>
-              <td>{{ item.subtotal | currency:'PHP' }}</td>
-            </tr>
-          </ng-template>
-        </p-table>
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wide text-ink-500">Date</p>
+        <p class="text-sm text-ink-800">{{ todayDate }}</p>
+        <p class="mt-2 text-xs font-medium uppercase tracking-wide text-ink-500">Quotation No.</p>
+        <p class="text-sm text-ink-800">{{ salesQuotation?.quotation_number }}</p>
       </div>
     </div>
-    
-  </div>
-  <ng-template pTemplate="footer">
-    
-    <div class="footer-container" style="margin-top: 10px;">
-      <div class="left-footer">
-          <h5>Total Amount: {{orderTotalAmount | currency:'PHP'}}</h5>
+
+    <div *ngIf="salesQuotation" class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="card p-3">
+        <p class="text-xs font-medium uppercase tracking-wide text-ink-500">Payment Terms</p>
+        <p class="mt-1 text-sm text-ink-900">{{ salesQuotation.payment_terms }}</p>
       </div>
-      <div class="right-footer">
-          <button type="button" pButton pRipple label="Notes" icon="pi pi-list" class="p-button-primary p-mr-2" (click)="showNotesDialog(quotation_request)"></button>
-          <button type="button" pButton pRipple label="Print" icon="pi pi-print" class="p-button-help p-mr-2" (click)="printPage()"></button>
-          <button type="button" pButton pRipple label="Payment Validation" icon="pi pi-file-excel" (click)="ProcessPayment()" class="p-button-success p-mr-2"  pTooltip="Proceed for payment" tooltipPosition="bottom"></button>
+      <div class="card p-3">
+        <p class="text-xs font-medium uppercase tracking-wide text-ink-500">Total Amount</p>
+        <p class="mt-1 text-sm text-ink-900">{{ salesQuotation.total_amount | currency:'PHP' }}</p>
+      </div>
+      <div class="card p-3">
+        <p class="text-xs font-medium uppercase tracking-wide text-ink-500">Status</p>
+        <p class="mt-1 text-sm text-ink-900">{{ salesQuotation.status }}</p>
+      </div>
+      <div class="card p-3">
+        <p class="text-xs font-medium uppercase tracking-wide text-ink-500">Valid Until</p>
+        <p class="mt-1 text-sm text-ink-900">{{ salesQuotation.valid_until | date }}</p>
       </div>
     </div>
-        
-      <!-- <button type="button" pButton pRipple icon="pi pi-times" (click)="hideProductListDialogg=false" label="Dismiss" class="p-button-text"></button> -->
-  </ng-template>        
-</p-dialog>
 
-
-
-
-
-<p-dialog header="Payment Notes" [(visible)]="notesDialog" [style]="{width: '80vw'}" [closable]="false"  [baseZIndex]="10000" [modal]="true">
-  <div class="p-card">
-    <div class="p-card-body">
-  
-      <div class="p-grid">
-        <div class="p-col-10">
-          <input pInputText [(ngModel)]="newNote.message" placeholder="Write a note..." />
-        </div>
-        <div class="p-col-2">
-          <button pButton type="button" label="Add" icon="pi pi-plus" class="p-button-primary"
-            (click)="addNote()"></button>
-        </div>
-      </div>
-  
-      <p-table [value]="notes" class="p-mt-3">
-        <ng-template pTemplate="header">
+    <div class="mt-5 overflow-x-auto">
+      <table class="ledger-table">
+        <thead>
           <tr>
-            <th>User</th>
-            <th>Message</th>
-            <th>Date</th>
+            <th>Item Code</th>
+            <th>Description</th>
+            <th class="text-right">Quantity</th>
+            <th class="text-right">Unit Price</th>
+            <th class="text-right">Total</th>
           </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-note>
-          <tr>
-            <td>{{ note.user_name }}</td>
-            <td>{{ note.message }}</td>
-            <td>{{ note.created_at | date:'short' }}</td>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of productOrderList">
+            <td>{{ item.product?.product_code }}</td>
+            <td>{{ item.product?.name }}</td>
+            <td class="ledger-figure">{{ item.quantity }}</td>
+            <td class="ledger-figure">{{ item.unit_price | currency:'PHP' }}</td>
+            <td class="ledger-figure">{{ item.subtotal | currency:'PHP' }}</td>
           </tr>
-        </ng-template>
-      </p-table>
+        </tbody>
+      </table>
     </div>
-  </div>  
-
-  <ng-template pTemplate="footer">
-    
-    <div class="footer-container" style="margin-top: 10px;">
-      <div class="left-footer">
-          &nbsp;
-      </div>
-      <div class="right-footer">
-          <button type="button" pButton pRipple label="Close" icon="pi pi-close" class="p-button-primary p-mr-2" (click)="hideNotesDialog()"></button>
-          
-      </div>
-    </div>
-  </ng-template>   
-</p-dialog>
-
-
-
-
-<!--
-<div class="p-fluid">
-    <form [formGroup]="quotationForm" (ngSubmit)="submitQuotation()">
-      <div class="p-field">
-        <label for="customerId">Customer ID</label>
-        <input id="customerId" formControlName="customerId" pInputText type="number" />
-        <small *ngIf="quotationForm.get('customerId').invalid && quotationForm.get('customerId').touched" class="p-error">
-          Customer ID is required.
-        </small>
-      </div>
-  
-      <div class="p-field">
-        <label for="paymentTerms">Payment Terms</label>
-        <input id="paymentTerms" formControlName="paymentTerms" pInputText type="text" />
-        <small *ngIf="quotationForm.get('paymentTerms').invalid && quotationForm.get('paymentTerms').touched" class="p-error">
-          Payment Terms are required.
-        </small>
-      </div>
-  
-      <div class="p-field">
-        <label for="remarks">Remarks</label>
-        <textarea id="remarks" formControlName="remarks" pInputTextarea></textarea>
-      </div>
-  
-      <div formArrayName="items">
-        <div *ngFor="let item of items.controls; let i = index" [formGroupName]="i" class="p-fieldset">
-          <legend>Item {{ i + 1 }}</legend>
-  
-          <div class="p-field">
-            <label for="productId-{{ i }}">Product ID</label>
-            <input id="productId-{{ i }}" formControlName="productId" pInputText type="number" />
-          </div>
-  
-          <div class="p-field">
-            <label for="quantity-{{ i }}">Quantity</label>
-            <input id="quantity-{{ i }}" formControlName="quantity" pInputText type="number" />
-          </div>
-  
-          <div class="p-field">
-            <label for="unitPrice-{{ i }}">Unit Price</label>
-            <input id="unitPrice-{{ i }}" formControlName="unitPrice" pInputText type="number" />
-          </div>
-  
-          <button type="button" pButton label="Remove Item" (click)="removeItem(i)" *ngIf="items.length > 1"></button>
-        </div>
-      </div>
-  
-      <button type="button" pButton label="Add Item" icon="pi pi-plus" (click)="addItem()"></button>
-      <button type="submit" pButton label="Submit Quotation" icon="pi pi-check"></button>
-    </form>
   </div>
-   -->
+
+  <div modal-footer class="flex w-full items-center justify-between">
+    <p class="font-display text-lg text-ink-900">Total: {{ orderTotalAmount | currency:'PHP' }}</p>
+    <div class="flex items-center gap-3">
+      <button type="button" class="btn-secondary" (click)="showNotesDialog(quotation_request)">Notes</button>
+      <button type="button" class="btn-secondary" (click)="printPage()">Print</button>
+    </div>
+  </div>
+</app-modal>
+
+<app-modal [(visible)]="notesDialog" title="Payment Notes" maxWidth="40rem" [closeOnBackdrop]="false" (visibleChange)="!$event && hideNotesDialog()">
+  <div class="flex items-center gap-3">
+    <input type="text" class="input" placeholder="Write a note&hellip;" [(ngModel)]="newNote.message" (keydown.enter)="addNote()" />
+    <button type="button" class="btn-primary shrink-0" (click)="addNote()">Add</button>
+  </div>
+
+  <div class="mt-4 overflow-x-auto">
+    <table class="ledger-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Message</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="notesLoading">
+          <td colspan="3" class="text-center py-8 text-ink-400"><span class="spinner"></span></td>
+        </tr>
+        <tr *ngIf="!notesLoading && notes.length === 0">
+          <td colspan="3"><div class="empty-state"><p class="text-sm">No notes yet.</p></div></td>
+        </tr>
+        <tr *ngFor="let note of notes">
+          <td>{{ note.user_name }}</td>
+          <td>{{ note.message }}</td>
+          <td>{{ note.created_at | date:'short' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div modal-footer>
+    <button type="button" class="btn-primary" (click)="hideNotesDialog()">Close</button>
+  </div>
+</app-modal>
