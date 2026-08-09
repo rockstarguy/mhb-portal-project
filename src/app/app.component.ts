@@ -45,8 +45,7 @@ export class AppComponent implements OnInit {
   }
   
   get isAdmin() {
-    // console.log(this.currentUser.role)
-    return this.user && this.user.groups === Role.Admin;
+    return this.user && this.user.groups.includes('admin');
   }
 
   menuNavigation(groups) {

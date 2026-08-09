@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, from } from 'rxjs';
 
-import { environment } from '../../../environments/environment';
+import { SupabaseService } from './supabase.service';
 import { Product } from '../models/product';
-import { Observable } from 'rxjs/internal/Observable';
 
 interface PaginatedResponse<T> {
   count: number;
@@ -12,55 +11,93 @@ interface PaginatedResponse<T> {
   results: T[];
 }
 
+const PAGE_SIZE = 10;
+const PRODUCT_SELECT = 'id, name, description, opex_price, supplier_price, wholesale_price, wholesale_exc_price, srp_price, ' +
+  'stock_quantity, reorder_level, item_tax_type, item_type, image_file:image_path, item_status, category:category_id, ' +
+  'supplier:supplier_id, units_of_measure:units_of_measure_id, product_code, product_expiration, batch_lot_number, fda_cpr, ' +
+  'created_at, updated_at';
+
 @Injectable({
   providedIn: 'root'
 })
 export class ProductService {
 
-  constructor(private http: HttpClient) { }
+  constructor(private supabase: SupabaseService) { }
 
-  // getProductList(): Observable<PaginatedResponse<Product>> {
-  //   return this.http.get<PaginatedResponse<Product>>(`${environment.apiUrl}/products/list/`);
-  // }
-
-  // getProductList(page: number = 0, size: number = 10): Observable<PaginatedResponse<Product>> {
-
-  //   const params = new HttpParams()
-  //     .set('page', page.toString())
-  //     .set('size', size.toString());
-  
-  //   return this.http.get<PaginatedResponse<Product>>('/products/list/', { params });
-  // }
-  
-  getProductList(page): Observable<PaginatedResponse<Product>> {
-    if (Number(page) > 1 ) {
-      return this.http.get<PaginatedResponse<Product>>(`${environment.apiUrl}/products/list/?page=${page}`);
-    } else {
-      return this.http.get<PaginatedResponse<Product>>(`${environment.apiUrl}/products/list/`);
-    }
+  getProductList(page: number): Observable<PaginatedResponse<Product>> {
+    return from(this.fetchProductList(page));
   }
-  
+
+  private async fetchProductList(page: number): Promise<PaginatedResponse<Product>> {
+    const pageNum = Number(page) > 0 ? Number(page) : 1;
+    const start = (pageNum - 1) * PAGE_SIZE;
+    const end = start + PAGE_SIZE - 1;
+
+    const { data, count, error } = await this.supabase.client
+      .from('products')
+      .select(PRODUCT_SELECT, { count: 'exact' })
+      .order('id')
+      .range(start, end);
+
+    if (error) { throw error.message; }
+
+    return { count: count ?? 0, next: null, previous: null, results: (data as unknown as Product[]) ?? [] };
+  }
+
   updateProduct(productId: number, productData: Product): Observable<Product> {
-    return this.http.put<Product>(`${environment.apiUrl}/products/list/${productId}/`, productData);
+    return from(this.doUpdateProduct(productId, productData));
   }
 
-  createProduct(productData: any): Observable<any> {
-    return this.http.post(`${environment.apiUrl}/products/list/`, productData);
+  private async doUpdateProduct(productId: number, productData: any): Promise<Product> {
+    const { data, error } = await this.supabase.client
+      .from('products')
+      .update(this.toRow(productData))
+      .eq('id', productId)
+      .select(PRODUCT_SELECT)
+      .single();
+    if (error) { throw error.message; }
+    return data as unknown as Product;
   }
 
-  // Function to fetch suppliers
+  createProduct(productData: any): Observable<Product> {
+    return from(this.doCreateProduct(productData));
+  }
+
+  private async doCreateProduct(productData: any): Promise<Product> {
+    const { data, error } = await this.supabase.client
+      .from('products')
+      .insert(this.toRow(productData))
+      .select(PRODUCT_SELECT)
+      .single();
+    if (error) { throw error.message; }
+    return data as unknown as Product;
+  }
+
+  private toRow(productData: any) {
+    const { id, category, supplier, units_of_measure, image_file, ...rest } = productData;
+    const row: any = { ...rest };
+    if (category !== undefined) { row.category_id = category; }
+    if (supplier !== undefined) { row.supplier_id = supplier; }
+    if (units_of_measure !== undefined) { row.units_of_measure_id = units_of_measure; }
+    if (image_file !== undefined) { row.image_path = image_file; }
+    return row;
+  }
+
   getSuppliers(): Observable<any[]> {
-    return this.http.get<any[]>(`${environment.apiUrl}/suppliers/`);
+    return from(this.fetchAll('suppliers'));
   }
 
-  // Function to fetch categories
   getCategories(): Observable<any[]> {
-    return this.http.get<any[]>(`${environment.apiUrl}/categories/`);
+    return from(this.fetchAll('categories'));
   }
 
-  // Function to fetch suppliers
   getUnitsOfMeasure(): Observable<any[]> {
-    return this.http.get<any[]>(`${environment.apiUrl}/units-of-measure/`);
+    return from(this.fetchAll('units_of_measure'));
   }
-  
+
+  private async fetchAll(table: string): Promise<any[]> {
+    const { data, error } = await this.supabase.client.from(table).select('*').order('name');
+    if (error) { throw error.message; }
+    return data ?? [];
+  }
 }
